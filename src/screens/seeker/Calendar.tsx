@@ -10,6 +10,7 @@ import { GuestBar, GuestInvite, MembersLink } from '../../components/Guest'
 import { useAuth } from '../../auth'
 import { CATEGORIES, inCategory, typesLabel, useCommunityEvents, type CommunityEvent } from '../../events'
 import TypePicker from '../../components/TypePicker'
+import { classesBetween, StudioClassRow, useStudioClasses, type ClassOn } from '../../studioClasses'
 import { specialBetween, specialOn, type SpecialDay } from '../../specialDays'
 import { useListings, type Listing } from '../../store'
 import type { Pin } from '../../components/EventMap'
@@ -85,6 +86,7 @@ export default function Calendar() {
   const loc = useMyLocation()
   const { listings, loading } = useListings()
   const { events } = useCommunityEvents()
+  const studio = useStudioClasses()
   const { session } = useAuth()
   const guest = !session
 
@@ -140,7 +142,15 @@ export default function Calendar() {
     const d = e.start_date! < from ? from : e.start_date!
     byDay.set(d, [...(byDay.get(d) ?? []), e])
   }
-  const days = [...byDay.keys()].sort()
+  // studios' daily classes join the list only when a type is picked (Yoga, Pilates, Breathwork…) and it matches
+  const classesOn = new Map<string, ClassOn[]>()
+  if (cats.length) {
+    for (const c of classesBetween(studio, from, to)) {
+      if (!c.tags.some((t) => cats.includes(t))) continue
+      classesOn.set(c.date, [...(classesOn.get(c.date) ?? []), c])
+    }
+  }
+  const days = [...new Set([...byDay.keys(), ...classesOn.keys()])].sort()
   const specials = specialBetween(from, to)
   const dayLabel = (d: string) => (d === today ? `Today · ${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}`
     : d === shift(today, 1) ? `Tomorrow · ${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}`
@@ -338,6 +348,9 @@ export default function Calendar() {
           </div>, document.body,
         )}
 
+        {!loading && view === 'List' && !cats.length && studio.length > 0 && (
+          <p className="m-0 text-center text-[13px] text-subtle">Pick a type like Yoga or Pilates to see the studios’ daily classes too.</p>
+        )}
         {loading || view === 'Map' ? null : days.length > 0 ? (
           <div className="flex flex-col gap-5">
             {days.map((d) => (
@@ -346,9 +359,15 @@ export default function Calendar() {
                   <span className="text-xs tracking-[0.14em] text-subtle uppercase">{dayLabel(d)}</span>
                   {specialOn(d).map((x) => <span key={x.label} className={`rounded-full border px-2 py-0.5 text-[11px] ${tagCls(x)}`}>{`${x.icon} ${x.label}`}</span>)}
                 </div>
-                {byDay.get(d)!.map((e) => (e.start_date! < from
+                {(byDay.get(d) ?? []).map((e) => (e.start_date! < from
                   ? <div key={e.id} className="flex flex-col gap-1"><span className="pl-1 text-[12px] text-gold-soft">{`Already started · runs until ${fmt(e.end_date || e.start_date!, { month: 'short', day: 'numeric' })}`}</span>{card(e)}</div>
                   : card(e)))}
+                {(classesOn.get(d)?.length ?? 0) > 0 && (
+                  <div className="flex flex-col gap-1 rounded-[18px] border border-line bg-surface/60 px-3.5 py-2">
+                    <span className="pt-1 text-[11px] tracking-[0.14em] text-gold-soft uppercase">Studio classes</span>
+                    <ul className="m-0 list-none p-0">{classesOn.get(d)!.map((c) => <StudioClassRow key={c.id + c.date} c={c} />)}</ul>
+                  </div>
+                )}
               </section>
             ))}
           </div>
