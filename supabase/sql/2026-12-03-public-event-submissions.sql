@@ -1,0 +1,16 @@
+-- Applied Dec 3, 2026 (migrations public_event_submissions_and_clicks and team_list_community_events_with_website_sharers).
+-- Website "List your ritual" form, confirmation emails to whoever shared or holds a ritual, and counting the taps
+-- Xanadu sends each host. Kept here so the repo matches the database.
+--
+-- event_submitters (private, no API access): who shared a ritual from the website (via 'website') or whose event the
+--   WhatsApp check added (via 'whatsapp'): name, email, phone, role (facilitator | container | both | neither),
+--   received_sent_at / live_sent_at (each email goes once), error.
+-- submit_public_event(p jsonb) → uuid (anon): validates, rate-limits (5 a day per email, 40 an hour overall), inserts the
+--   community event as 'pending' and its submitter, then calls notify { event_received }.
+-- event_live_confirm() trigger on community_events (status → live) and on event_submitters insert: calls notify
+--   { event_live } once there's an email and the event is live ("your ritual is live" + join free as Facilitator / Container).
+-- team_event_submitter(event) → json, team only.
+-- team_list_community_events(): Shared by now also shows website sharers (name, how they're connected, email · phone).
+-- event_clicks (private) + log_event_click(event, kind, studio) (anon): whatsapp | email | instagram | link | directions |
+--   calendar | share | save | going | schedule. team_event_click_summary(since) → taps per event/studio and kind, team only.
+-- See the full SQL in Supabase → Database → Migrations.

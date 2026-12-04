@@ -5,6 +5,8 @@
 //   { push }  a notification id: push it to the member's phones and browsers
 //   { invite } a venue_invites row: a Facilitator invited the venue of their experience to Xanadu
 //   { waitlist } a waitlist row: someone joined from the website without an account (welcome email, once)
+//   { event_received } a community event someone shared from the website: "we received your ritual" (once)
+//   { event_live }     a shared or found event that's now live: "your ritual is on Xanadu" + invite to join (once)
 //   { init }  make sure the web-push keys exist (they're created once and kept in public.push_config)
 // It only ever sends things that are already queued or recorded, and each only once,
 // so calling it from anywhere else can't send anything new or twice.
@@ -20,7 +22,7 @@ const APP = 'https://app.dreamxanadu.com'
 const REPLY_TO = 'networkxanadu@gmail.com'
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
-type Email = { subject: string; preheader: string; heading: string; paragraphs: string[]; button: { label: string; url: string }; signoff: string; footer?: string }
+type Email = { subject: string; preheader: string; heading: string; paragraphs: string[]; button: { label: string; url: string }; links?: { label: string; url: string }[]; signoff: string; footer?: string }
 type Notification = { id: string; user_id: string; kind: string; title: string; body: string; link: string; pushed_at: string | null }
 
 /** Emails for notifications: approvals, decisions, team replies, new messages, Community requests, new matches. */
@@ -130,18 +132,19 @@ function html(e: Email) {
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 8px;"><tr><td style="border-radius:999px;background:#E6CDA6;">
         <a href="${e.button.url}" style="display:inline-block;padding:14px 30px;font-family:Manrope,'Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:700;color:#101B2C;text-decoration:none;border-radius:999px;">${esc(e.button.label)}</a>
       </td></tr></table>
+      ${e.links?.length ? `<p style="margin:14px 0 0;font-size:14px;line-height:1.9;color:#A9B4C6;">${e.links.map((l) => `<a href="${l.url}" style="color:#D2B488;">${esc(l.label)}</a>`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
       <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#A9B4C6;">${esc(e.signoff)}</p>
       <p style="margin:16px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px;color:#D2B488;">With love, the Xanadu team</p>
     </td></tr>
     <tr><td align="center" style="padding:24px 8px 0;font-family:Manrope,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.6;color:#7F8BA0;">
       Xanadu begins with you.<br>
-      ${e.footer ? `${esc(e.footer)}<br>` : ''}${e.footer?.includes('suggested your space') ? '' : 'You’re receiving this because you joined Xanadu. · '}<a href="${APP}/privacy" style="color:#7F8BA0;">Privacy</a>
+      ${e.footer ? `${esc(e.footer)}<br>` : ''}${e.footer && /suggested your space|shared a ritual|ritual you hold/.test(e.footer) ? '' : 'You’re receiving this because you joined Xanadu. · '}<a href="${APP}/privacy" style="color:#7F8BA0;">Privacy</a>
     </td></tr>
   </table>
 </td></tr></table></body></html>`
 }
 
-const text = (e: Email) => [e.heading, '', ...e.paragraphs.flatMap((t) => [t, '']), `${e.button.label}: ${e.button.url}`, '', e.signoff, '', 'With love, the Xanadu team', `${APP}/privacy`].join('\n')
+const text = (e: Email) => [e.heading, '', ...e.paragraphs.flatMap((t) => [t, '']), `${e.button.label}: ${e.button.url}`, ...(e.links ?? []).map((l) => `${l.label}: ${l.url}`), '', e.signoff, '', 'With love, the Xanadu team', `${APP}/privacy`].join('\n')
 
 /** The web-push keys, created the first time they're needed. */
 async function vapid(admin: SupabaseClient) {
@@ -239,6 +242,66 @@ async function waitlistWelcome(admin: SupabaseClient, id: string) {
   return reply({ ok: true })
 }
 
+/** A ritual someone shared (or the team found): "we received it", then "it's live" with an invite to join as a Facilitator or Container. */
+const SITE = 'https://dreamxanadu.com'
+async function eventConfirm(admin: SupabaseClient, eventId: string, stage: 'received' | 'live') {
+  const col = stage === 'received' ? 'received_sent_at' : 'live_sent_at'
+  // claim it, so each email goes once
+  const { data: s } = await admin.from('event_submitters').update({ [col]: new Date().toISOString(), error: null })
+    .eq('event_id', eventId).is(col, null).neq('email', '').select('event_id, name, email, role, via').maybeSingle()
+  if (!s) return reply({ ok: true, skipped: 'already sent or no email' })
+  const fail = async (error: string) => { await admin.from('event_submitters').update({ [col]: null, error }).eq('event_id', eventId); return reply({ ok: false, error }, 500) }
+  const key = Deno.env.get('RESEND_API_KEY')
+  if (!key) return fail('RESEND_API_KEY is not set')
+  const { data: e } = await admin.from('community_events').select('id, title, start_date, status').eq('id', eventId).maybeSingle()
+  if (!e) return fail('event not found')
+  if (stage === 'live' && e.status !== 'live') { await admin.from('event_submitters').update({ [col]: null }).eq('event_id', eventId); return reply({ ok: true, skipped: 'not live' }) }
+  const name = first(s.name)
+  const title = (e.title ?? '').trim() || 'your ritual'
+  const url = `${SITE}/event/${e.id}`
+  const facilitator = { label: 'Join free as a Facilitator (you hold it)', url: `${SITE}/apply/facilitator` }
+  const container = { label: 'Join free as a Container (it’s your space)', url: `${SITE}/apply/container` }
+  const prefersSpace = s.role === 'container'
+  const joinLine = 'On Xanadu you can see who’s going, gather reviews, connect with people in the community and build the perfect ritual or retreat. Joining is free, and every Facilitator and Container is personally reviewed.'
+  const email: Email = stage === 'received'
+    ? {
+      subject: `We received ${title}`,
+      preheader: 'Thank you for sharing it. We’ll let you know as soon as it’s live.',
+      heading: name ? `Thank you, ${name}.` : 'Thank you.',
+      paragraphs: [
+        `We received ${title} for the Rituals calendar on Xanadu. Every ritual is looked at by a person before it goes up, and we’ll email you as soon as it’s live, usually within a day.`,
+        'Are you the one who holds it, or is it held at your space? ' + joinLine,
+      ],
+      button: prefersSpace ? { label: 'Join free as a Container', url: container.url } : { label: 'Join free as a Facilitator', url: facilitator.url },
+      links: [prefersSpace ? facilitator : container, { label: 'See the Rituals calendar', url: `${SITE}/rituals` }],
+      signoff: 'Something to change? Just reply to this email.',
+      footer: 'You’re receiving this because you shared a ritual on Xanadu.',
+    }
+    : {
+      subject: `${title} is live on Xanadu ✦`,
+      preheader: 'It’s on the Rituals calendar now, open to everyone.',
+      heading: name ? `${name}, it’s live ✦` : 'It’s live ✦',
+      paragraphs: [
+        `${title} is now on Xanadu’s Rituals calendar, open to everyone looking for what’s happening around Nosara.`,
+        joinLine,
+        'If it isn’t yours to share or something needs changing, just reply and we’ll take care of it.',
+      ],
+      button: { label: 'See it live', url },
+      links: prefersSpace ? [container, facilitator] : [facilitator, container],
+      signoff: 'With gratitude for what you bring to the community.',
+      footer: s.via === 'website' ? 'You’re receiving this because you shared a ritual on Xanadu.' : 'You’re receiving this once because a ritual you hold was shared in the Nosara community.',
+    }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `xanadu-event-${stage}-${eventId}` },
+    body: JSON.stringify({ from: Deno.env.get('EMAIL_FROM') || 'Xanadu <hello@dreamxanadu.com>', to: [s.email], reply_to: REPLY_TO,
+      subject: email.subject, html: html(email), text: text(email), tags: [{ name: 'kind', value: `event_${stage}` }] }),
+  })
+  const out = await res.json().catch(() => ({}))
+  if (!res.ok) return fail(`Resend ${res.status}: ${out?.message ?? 'error'}`)
+  return reply({ ok: true })
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405)
   const input = await req.json().catch(() => ({}))
@@ -249,6 +312,8 @@ Deno.serve(async (req) => {
   if (uuid(input?.push)) return push(admin, input.push)
   if (uuid(input?.invite)) return invite(admin, input.invite)
   if (uuid(input?.waitlist)) return waitlistWelcome(admin, input.waitlist)
+  if (uuid(input?.event_received)) return eventConfirm(admin, input.event_received, 'received')
+  if (uuid(input?.event_live)) return eventConfirm(admin, input.event_live, 'live')
 
   const id = input?.id
   if (!uuid(id)) return reply({ error: 'Missing id' }, 400)
