@@ -5,8 +5,8 @@
 //   { push }  a notification id: push it to the member's phones and browsers
 //   { invite } a venue_invites row: a Facilitator invited the venue of their experience to Xanadu
 //   { waitlist } a waitlist row: someone joined from the website without an account (welcome email, once)
-//   { event_received } a community event someone shared from the website: "we received your ritual" (once)
-//   { event_live }     a shared or found event that's now live: "your ritual is on Xanadu" + invite to join (once)
+//   { event_received } a community event someone shared from the website: "we received your gathering" (once)
+//   { event_live }     a shared or found event that's now live: "your gathering is on Xanadu" + invite to join (once)
 //   { init }  make sure the web-push keys exist (they're created once and kept in public.push_config)
 // It only ever sends things that are already queued or recorded, and each only once,
 // so calling it from anywhere else can't send anything new or twice.
@@ -138,7 +138,7 @@ function html(e: Email) {
     </td></tr>
     <tr><td align="center" style="padding:24px 8px 0;font-family:Manrope,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.6;color:#7F8BA0;">
       Xanadu begins with you.<br>
-      ${e.footer ? `${esc(e.footer)}<br>` : ''}${e.footer && /suggested your space|shared a ritual|ritual you hold/.test(e.footer) ? '' : 'You’re receiving this because you joined Xanadu. · '}<a href="${APP}/privacy" style="color:#7F8BA0;">Privacy</a>
+      ${e.footer ? `${esc(e.footer)}<br>` : ''}${e.footer && /suggested your space|shared a gathering|gathering you hold/.test(e.footer) ? '' : 'You’re receiving this because you joined Xanadu. · '}<a href="${APP}/privacy" style="color:#7F8BA0;">Privacy</a>
     </td></tr>
   </table>
 </td></tr></table></body></html>`
@@ -242,7 +242,7 @@ async function waitlistWelcome(admin: SupabaseClient, id: string) {
   return reply({ ok: true })
 }
 
-/** A ritual someone shared (or the team found): "we received it", then "it's live" with an invite to join as a Facilitator or Container. */
+/** A gathering someone shared (or the team found): "we received it", then "it's live" with an invite to join as a Facilitator or Container. */
 const SITE = 'https://dreamxanadu.com'
 async function eventConfirm(admin: SupabaseClient, eventId: string, stage: 'received' | 'live') {
   const col = stage === 'received' ? 'received_sent_at' : 'live_sent_at'
@@ -257,7 +257,7 @@ async function eventConfirm(admin: SupabaseClient, eventId: string, stage: 'rece
   if (!e) return fail('event not found')
   if (stage === 'live' && e.status !== 'live') { await admin.from('event_submitters').update({ [col]: null }).eq('event_id', eventId); return reply({ ok: true, skipped: 'not live' }) }
   const name = first(s.name)
-  const title = (e.title ?? '').trim() || 'your ritual'
+  const title = (e.title ?? '').trim() || 'your gathering'
   const url = `${SITE}/event/${e.id}`
   const facilitator = { label: 'Join free as a Facilitator (you hold it)', url: `${SITE}/apply/facilitator` }
   const container = { label: 'Join free as a Container (it’s your space)', url: `${SITE}/apply/container` }
@@ -269,27 +269,27 @@ async function eventConfirm(admin: SupabaseClient, eventId: string, stage: 'rece
       preheader: 'Thank you for sharing it. We’ll let you know as soon as it’s live.',
       heading: name ? `Thank you, ${name}.` : 'Thank you.',
       paragraphs: [
-        `We received ${title} for the Rituals calendar on Xanadu. Every ritual is looked at by a person before it goes up, and we’ll email you as soon as it’s live, usually within a day.`,
+        `We received ${title} for the Gatherings calendar on Xanadu. Every gathering is looked at by a person before it goes up, and we’ll email you as soon as it’s live, usually within a day.`,
         'Are you the one who holds it, or is it held at your space? ' + joinLine,
       ],
       button: prefersSpace ? { label: 'Join free as a Container', url: container.url } : { label: 'Join free as a Facilitator', url: facilitator.url },
-      links: [prefersSpace ? facilitator : container, { label: 'See the Rituals calendar', url: `${SITE}/rituals` }],
+      links: [prefersSpace ? facilitator : container, { label: 'See the Gatherings calendar', url: `${SITE}/gatherings` }],
       signoff: 'Something to change? Just reply to this email.',
-      footer: 'You’re receiving this because you shared a ritual on Xanadu.',
+      footer: 'You’re receiving this because you shared a gathering on Xanadu.',
     }
     : {
       subject: `${title} is live on Xanadu ✦`,
-      preheader: 'It’s on the Rituals calendar now, open to everyone.',
+      preheader: 'It’s on the Gatherings calendar now, open to everyone.',
       heading: name ? `${name}, it’s live ✦` : 'It’s live ✦',
       paragraphs: [
-        `${title} is now on Xanadu’s Rituals calendar, open to everyone looking for what’s happening around Nosara.`,
+        `${title} is now on Xanadu’s Gatherings calendar, open to everyone looking for what’s happening around Nosara.`,
         joinLine,
         'If it isn’t yours to share or something needs changing, just reply and we’ll take care of it.',
       ],
       button: { label: 'See it live', url },
       links: prefersSpace ? [container, facilitator] : [facilitator, container],
       signoff: 'With gratitude for what you bring to the community.',
-      footer: s.via === 'website' ? 'You’re receiving this because you shared a ritual on Xanadu.' : 'You’re receiving this once because a ritual you hold was shared in the Nosara community.',
+      footer: s.via === 'website' ? 'You’re receiving this because you shared a gathering on Xanadu.' : 'You’re receiving this once because a gathering you hold was shared in the Nosara community.',
     }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
