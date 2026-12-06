@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
-import { OpensWithDoors } from './Doors'
+import { OnListGoing } from './Doors'
 import { requestConnection } from '../community'
 import { fetchMyReviews, saveReviews, setGoing, useAttendees, type Attendee, type CommunityEvent, type ReviewTarget } from '../events'
 
@@ -29,7 +29,7 @@ export default function EventGoing({ e }: { e: CommunityEvent }) {
   const isSeeker = profile?.role === 'seeker'
 
   useEffect(() => { if (attendees?.me && started) fetchMyReviews(e.id).then((r) => setReviewed(r.length > 0)) }, [attendees?.me, started, e.id])
-  if (session && profile?.role === 'seeker' && !access) return <OpensWithDoors what={e.start_date && (e.end_date || e.start_date) < todayIso ? 'Who went, and reviews' : 'Who’s going'} />
+  if (session && profile?.role === 'seeker' && !access) return <OnListGoing over={!!e.start_date && (e.end_date || e.start_date) < todayIso} />
   if (!attendees || !session) return null
   const { going, me, visible, people } = attendees
   const others = going - (me ? 1 : 0) - people.length
