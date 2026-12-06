@@ -24,9 +24,11 @@ It brings together three kinds of people:
 • *Facilitators*, the guides who hold them
 • *Containers*, the spaces they're held in
 
-Right now you can see every gathering around Nosara in one calendar (dance, breathwork, sound, women's circles, retreats and more), no account needed: dreamxanadu.com/gatherings
+Right now you can see gatherings around Nosara in one calendar (dance, breathwork, sound, women's circles, retreats and more), no account needed: dreamxanadu.com/gatherings
 
-Signing up is free, and so is applying if you guide or hold a space. Come find your "xanadu" ✨
+If you'd like to put up your gathering, please submit it on the site: dreamxanadu.com/list-your-gathering. We're here to help you connect with the right people.
+
+Create a free account to see personal reviews, build your alignment, and connect with others in the community. Applying is free too if you guide or hold a space. Come find your "xanadu" ✨
 
 Please share this with anyone you think would love Xanadu: a facilitator you love, a friend, or a space that should be on it. Together, we grow 🤍`,
   },
