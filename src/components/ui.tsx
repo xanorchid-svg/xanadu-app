@@ -1,6 +1,7 @@
 import { useUnreadDot } from '../threads'
 import { useAuth } from '../auth'
 import { useMemberReviews, type ReviewTarget } from '../events'
+import { OpensWithDoors } from './Doors'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { IconBack, IconCalendar, IconChat, IconCompass, IconHome, IconPeople, IconPin, IconPlus, IconUser } from './icons'
@@ -8,7 +9,7 @@ import { IconBack, IconCalendar, IconChat, IconCompass, IconHome, IconPeople, Ic
 /** Full-height screen: scrolling content plus an optional fixed footer (tab bar or action bar). */
 export function Screen({ children, footer, header, className = '' }: { children: ReactNode; footer?: ReactNode; header?: ReactNode; className?: string }) {
   return (
-    <div className="flex h-full flex-col">
+    <div className="xa-screen flex h-full flex-col">
       {header}
       <main className={`xa-page flex-1 overflow-y-auto ${className}`}>{children}</main>
       {footer}
@@ -144,11 +145,16 @@ function TabBar({ tabs, center, label }: { tabs: Tab[]; center?: Tab; label: str
   const left = center ? tabs.slice(0, 2) : tabs
   const right = center ? tabs.slice(2) : []
   return (
-    <nav aria-label={label} className="pb-tab relative z-20 flex flex-none items-start justify-around bg-navy-deep/85 px-2 pt-2 backdrop-blur-xl">
-      <span aria-hidden className="bg-iri-strong absolute inset-x-0 top-0 h-px opacity-60" />
+    <nav aria-label={label} className="xa-tabbar pb-tab relative z-20 flex flex-none items-start justify-around bg-navy-deep/85 px-2 pt-2 backdrop-blur-xl">
+      <span aria-hidden className="xa-tabbar-line bg-iri-strong absolute inset-x-0 top-0 h-px opacity-60" />
+      {/* laptops: the bar becomes a sidebar, headed by the logo */}
+      <Link to="/" aria-label="Xanadu" className="xa-tabbar-logo hidden items-center gap-3 px-3 pb-6 no-underline">
+        <img src="/logo-emblem-light.webp" alt="" className="h-9 w-auto" />
+        <span className="font-display text-[19px] tracking-[0.32em] text-ink">XANADU</span>
+      </Link>
       {left.map(item)}
       {center && (
-        <Link to={center.to} aria-label={center.label} className="-mt-1.5 flex h-13 w-13 items-center justify-center rounded-full bg-iri text-navy shadow-[0_0_22px_-2px_rgba(181,139,224,.7)] hover:text-navy">{center.icon}</Link>
+        <Link to={center.to} aria-label={center.label} className="xa-tabbar-center -mt-1.5 flex h-13 w-13 items-center justify-center rounded-full bg-iri text-navy shadow-[0_0_22px_-2px_rgba(181,139,224,.7)] hover:text-navy">{center.icon}</Link>
       )}
       {right.map(item)}
     </nav>
@@ -231,7 +237,9 @@ export function Checklist({ title, items, done }: { title: string; items: { id: 
  * They only appear once the space or Facilitator has been approved on Xanadu (the database enforces this).
  */
 export function Reviews({ kind, id, emptyText }: { kind: ReviewTarget; id?: string; emptyText: string }) {
-  const s = useMemberReviews(kind, id)
+  const { profile, access } = useAuth()
+  const s = useMemberReviews(kind, (profile?.role === 'seeker' && !access) ? undefined : id)
+  if (profile?.role === 'seeker' && !access) return <OpensWithDoors what="Reviews" />
   const count = s?.count ?? 0
   const avg = s?.average ?? null
   const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })

@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import type { Role } from './data'
+import { DoorsClosed, waitsForDoors } from './components/Doors'
 
 export type DbRole = 'seeker' | 'container' | 'facilitator'
 export type Training = { title: string; school: string; year: string }
@@ -60,6 +61,8 @@ type AuthState = {
   session: Session | null
   profile: Profile | null
   loading: boolean
+  /** full access: Xanadu's doors are open, or this member is an approved host or on the team. Seekers wait "on the list" until then. */
+  access: boolean
   refreshProfile: () => Promise<Profile | null>
   updateProfile: (patch: Partial<Profile>) => Promise<string | null>
   signOut: () => Promise<void>
@@ -81,12 +84,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [access, setAccess] = useState(false)
+
+  const checkAccess = useCallback(async (signedIn: boolean) => {
+    if (!signedIn) { setAccess(false); return }
+    const { data } = await supabase.rpc('my_access')
+    setAccess(data === true)
+  }, [])
 
   const load = useCallback(async (s: Session | null) => {
     setSession(s)
-    setProfile(s ? await fetchProfile(s.user.id) : null)
+    const [p] = await Promise.all([s ? fetchProfile(s.user.id) : Promise.resolve(null), checkAccess(!!s)])
+    setProfile(p)
     setLoading(false)
-  }, [])
+  }, [checkAccess])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => load(data.session))
@@ -99,10 +110,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshProfile = useCallback(async () => {
     if (!session) return null
-    const p = await fetchProfile(session.user.id)
+    const [p] = await Promise.all([fetchProfile(session.user.id), checkAccess(true)])
     setProfile(p)
     return p
-  }, [session])
+  }, [session, checkAccess])
 
   const updateProfile = useCallback(async (patch: Partial<Profile>) => {
     if (!session) return 'You are signed out. Please sign in again.'
@@ -118,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(null)
   }, [])
 
-  return <AuthContext.Provider value={{ session, profile, loading, refreshProfile, updateProfile, signOut }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ session, profile, loading, access, refreshProfile, updateProfile, signOut }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
@@ -151,7 +162,7 @@ export function takeReturn(fallback: string) {
 
 /** Guards a page: must be signed in, set up, and the right kind of member. */
 export function RequireRole({ role, children, guests = false }: { role: DbRole | 'any'; children: ReactNode; guests?: boolean }) {
-  const { session, profile, loading } = useAuth()
+  const { session, profile, loading, access } = useAuth()
   const location = useLocation()
   if (loading) return <Loading />
   // the Calendar and event pages are open to visitors without an account; everything else asks them to sign in
@@ -160,6 +171,8 @@ export function RequireRole({ role, children, guests = false }: { role: DbRole |
   if (!profile) return <Loading label="Setting up your account…" />
   if (!profile.onboarded) return <Navigate to="/welcome" replace />
   if (role !== 'any' && profile.role !== role) return <Navigate to={HOME[profile.role]} replace />
+  // On the list: until the doors open, a Seeker's Community, member messages and one-on-one sessions wait
+  if (profile.role === 'seeker' && !access && waitsForDoors(location.pathname)) return <DoorsClosed />
   // Trust first: a Container or Facilitator can't use any hosting part of Xanadu until the team has personally
   // reviewed and approved them. Until then the review page is all they see (plus their thread with the team,
   // and their application form when the team asks for changes). After approval, a one-time welcome screen.

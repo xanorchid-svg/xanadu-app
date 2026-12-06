@@ -3,7 +3,10 @@ import { useLocation } from 'react-router-dom'
 import { isNative } from '../lib/native'
 import { Glow } from './ui'
 
-// Xanadu is phone-only for now (Xan, Oct 20): on a laptop or desktop, the app shows a QR code instead.
+// Xanadu was phone-only (Xan, Oct 20). Since Dec 5, 2026 it opens on laptops too (signed-in side of the website),
+// so the QR screen is switched off: set PHONE_ONLY back to true to bring it back.
+const PHONE_ONLY = false
+// On a laptop or desktop it showed a QR code instead.
 // These pages stay open everywhere, because email links, Apple and the website point at them.
 const OPEN_ANYWHERE = ['/privacy', '/terms', '/auth/callback', '/reset-password']
 
@@ -19,7 +22,7 @@ export default function PhoneOnly({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation()
   const [computer] = useState(isComputer)
   const [qr, setQr] = useState('')
-  const blocked = computer && !OPEN_ANYWHERE.some((p) => pathname.startsWith(p))
+  const blocked = PHONE_ONLY && computer && !OPEN_ANYWHERE.some((p) => pathname.startsWith(p))
 
   useEffect(() => {
     if (!blocked) return

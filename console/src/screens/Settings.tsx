@@ -38,6 +38,8 @@ export default function Settings() {
         </Card>
       </section>
 
+      <Doors isAdmin={isAdmin} />
+
       <div className="grid gap-8 lg:grid-cols-2">
         <section>
           <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[.16em] text-faint">Your account</h2>
@@ -194,3 +196,45 @@ function Row({ label, value }: { label: string; value: string }) {
   )
 }
 
+
+type Release = { seekers_open: boolean; opened_at: string | null; waiting: number; waitlist_only: number }
+
+/** The release gate: Seekers are "on the list" until the doors open (Dec 5, 2026). */
+function Doors({ isAdmin }: { isAdmin: boolean }) {
+  const r = useTeamQuery<Release>('team_release')
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const rel = r.data
+  async function flip(open: boolean) {
+    const msg = open
+      ? `Open the doors? Everyone waiting (${rel?.waiting ?? 0}) gets an email and a notification, and can see who's going, read reviews, message and join Community.`
+      : 'Close the doors again? Seekers go back to "on the list". No one is emailed.'
+    if (!window.confirm(msg)) return
+    setBusy(true)
+    const { data, error } = await supabase.rpc('team_set_seekers_open', { p_open: open })
+    setBusy(false)
+    if (error) return toast.show(error.message)
+    r.reload()
+    toast.show(open ? `Doors open. ${(data as { notified: number }).notified} members notified.` : 'Doors closed.')
+  }
+  return (
+    <section className="mb-8">
+      <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[.16em] text-faint">Seekers' doors</h2>
+      <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="max-w-xl">
+          <p className="font-display text-[22px] text-ink">{rel ? (rel.seekers_open ? 'Open' : 'On the list') : '…'}</p>
+          <p className="mt-1 text-[13.5px] text-subtle">
+            {rel?.seekers_open
+              ? `Opened ${rel.opened_at ? day(rel.opened_at) : ''}. Seekers can see who's going, read reviews, message and join Community.`
+              : `Seekers can sign in, design their way of living and browse Gatherings. Who's going, reviews, Community, messages and sessions wait for the doors. ${rel?.waiting ?? 0} members are waiting${rel?.waitlist_only ? `, plus ${rel.waitlist_only} on the waitlist without an account` : ''}.`}
+          </p>
+        </div>
+        {isAdmin && rel && (
+          <Button variant={rel.seekers_open ? 'quiet' : 'primary'} disabled={busy} onClick={() => flip(!rel.seekers_open)}>
+            {busy ? '…' : rel.seekers_open ? 'Close the doors' : 'Open the doors'}
+          </Button>
+        )}
+      </Card>
+    </section>
+  )
+}

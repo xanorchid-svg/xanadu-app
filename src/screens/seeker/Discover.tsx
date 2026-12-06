@@ -11,6 +11,7 @@ import { useListings, useSpaces, type Listing, type PublicSpace } from '../../st
 import { activeCount, destinations, NO_FILTERS, passes, sortListings, spacePasses, useFilters } from '../../filters'
 import { Bell } from '../../components/Bell'
 import ApplicationBanner from '../../components/ApplicationBanner'
+import { OnTheList } from '../../components/Doors'
 import CommunityEventCard from '../../components/CommunityEventCard'
 import TypePicker from '../../components/TypePicker'
 import ServiceCard from '../../components/ServiceCard'
@@ -117,6 +118,7 @@ export default function Discover() {
         </div>
 
         <ApplicationBanner />
+        <OnTheList />
 
 
         <div className="flex gap-2">

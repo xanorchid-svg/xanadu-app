@@ -212,3 +212,24 @@ button { font: inherit; }
 .xmap .leaflet-tile { filter: invert(1) hue-rotate(195deg) brightness(0.82) contrast(0.92) saturate(0.55); }
 /* tinted per tile (a filter on the whole pane shows seams); the container matches the tiles' night color */
 .xmap.leaflet-container { background: #1d2a2e; }
+
+/* ---------- Laptops and desktops (Dec 5, 2026): the tab bar becomes a left sidebar and pages sit in a wide, centered column.
+   Phones, tablets and the iPhone app are unchanged. ---------- */
+@media (min-width: 1024px) {
+  .xa-screen:has(> .xa-tabbar) { flex-direction: row-reverse; }
+  .xa-tabbar {
+    width: 248px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px;
+    padding: 28px 16px; border-right: 1px solid var(--color-line);
+  }
+  .xa-tabbar .xa-tabbar-line { display: none; }
+  .xa-tabbar .xa-tabbar-logo { display: flex; }
+  .xa-tabbar > a:not(.xa-tabbar-logo):not(.xa-tabbar-center) {
+    flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 48px; padding: 0 14px;
+    border-radius: 14px; font-size: 15px;
+  }
+  .xa-tabbar > a:not(.xa-tabbar-logo):not(.xa-tabbar-center):hover { background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+  .xa-tabbar > a[aria-current='page']:not(.xa-tabbar-logo) { background: var(--color-surface); }
+  .xa-tabbar > a > span[aria-hidden]:last-child { display: none; }
+  .xa-tabbar .xa-tabbar-center { order: 99; margin: 18px 14px 0; width: auto; height: 48px; border-radius: 14px; }
+  .xa-screen > main > * { max-width: 920px; margin-inline: auto; width: 100%; }
+}
