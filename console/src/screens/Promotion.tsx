@@ -32,6 +32,22 @@ Create a free account to see personal reviews, build your alignment, and connect
 
 Please share this with anyone you think would love Xanadu: a facilitator you love, a friend, or a space that should be on it. Together, we grow 🤍`,
   },
+  {
+    key: 'intro-medium',
+    title: 'Introducing Xanadu (medium)',
+    where: 'Same message, chat-sized. Use it where long posts get skipped.',
+    body: `Hi everyone! I'd love to introduce you to *Xanadu* ✨
+
+Xanadu helps you build your own idyllic paradise, aligned to you, with the people and places of Nosara. It's built around trust: every guide and every space is personally reviewed.
+
+See gatherings around Nosara in one calendar, no account needed: dreamxanadu.com/gatherings
+
+Hosting something? Add or claim your gathering on the site, and message me (Xan) with any questions.
+
+Create a free account to see personal reviews, build your alignment and connect with the community 🤍
+
+Know a facilitator, friend or space who'd love Xanadu? Please share it with them. Together, we grow.`,
+  },
 ]
 
 const TABS = [{ key: 'messages', label: 'Messages' }] as const
