@@ -26,7 +26,9 @@ It brings together three kinds of people:
 
 Right now you can see every gathering around Nosara in one calendar (dance, breathwork, sound, women's circles, retreats and more), no account needed: dreamxanadu.com/gatherings
 
-Signing up is free, and so is applying if you guide or hold a space. Come find your "xanadu" 🤍`,
+Signing up is free, and so is applying if you guide or hold a space. Come find your "xanadu" ✨
+
+Please share this with anyone you think would love Xanadu: a facilitator you love, a friend, or a space that should be on it. Together, we grow 🤍`,
   },
 ]
 
