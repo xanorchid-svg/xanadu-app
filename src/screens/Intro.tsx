@@ -81,8 +81,12 @@ export default function Intro() {
 
   useEffect(() => {
     setPhase('intro')
-    const t1 = window.setTimeout(() => setPhase('grow'), INTRO_MS)
-    const t2 = window.setTimeout(() => setPhase('spin'), INTRO_MS + GROW_MS)
+    // the full entrance once per visit (and on Replay intro); after that, straight to the form
+    let seen = false
+    try { seen = sessionStorage.getItem('xa-intro-played') === '1'; sessionStorage.setItem('xa-intro-played', '1') } catch { /* private mode */ }
+    const first = run > 0 || !seen ? INTRO_MS : 350
+    const t1 = window.setTimeout(() => setPhase('grow'), first)
+    const t2 = window.setTimeout(() => setPhase('spin'), first + GROW_MS)
     return () => { window.clearTimeout(t1); window.clearTimeout(t2) }
   }, [run])
 
@@ -149,7 +153,7 @@ export default function Intro() {
   const signup = mode === 'signup'
 
   return (
-    <div ref={rootRef} className="relative h-full overflow-hidden bg-navy">
+    <div ref={rootRef} className="xa-full relative h-full overflow-hidden bg-navy">
       {/* Ivory ground: fades away to the navy underneath */}
       <div aria-hidden className="absolute inset-0 bg-ivory" style={{ opacity: login ? 0 : 1, transition: `opacity ${GROW_MS}ms ease` }}>
         <span key={`r1-${run}`} className="absolute top-[47%] left-1/2 h-[260px] w-[260px] rounded-full border border-gold/55" style={{ animation: 'xa-ring 2.4s ease-out .4s both' }} />

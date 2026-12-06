@@ -30,10 +30,10 @@ export function useJoinLinks() {
 export function JoinSheet({ title, body, onClose }: { title: string; body: string; onClose: () => void }) {
   const go = useJoinLinks()
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-navy-deep/75" />
-      <div className="xa-page relative flex w-full flex-col gap-4 rounded-t-[26px] border-t border-line bg-navy px-5 pt-5 pb-safe sm:max-w-[430px]">
-        <div className="mx-auto h-1 w-10 rounded-full bg-line-2" aria-hidden />
+      <div className="xa-page relative flex w-full flex-col gap-4 rounded-t-[26px] border-t border-line bg-navy px-5 pt-5 pb-safe sm:max-w-[430px] lg:rounded-[26px] lg:border">
+        <div className="mx-auto h-1 w-10 rounded-full bg-line-2 lg:hidden" aria-hidden />
         <div className="flex flex-col gap-1.5">
           <h2 className="m-0 font-display text-[28px] leading-tight font-medium text-ink">{title}</h2>
           <p className="m-0 text-[14px] leading-normal text-muted">{body}</p>
@@ -67,8 +67,8 @@ export function GuestBar() {
     <nav aria-label="Join Xanadu" className="flex items-center justify-between gap-3 border-t border-line bg-navy/95 px-5 pt-3 pb-safe backdrop-blur">
       <span className="pb-3 text-[13px] leading-snug text-subtle">Nosara’s trusted calendar.<br />Join free for the full Xanadu.</span>
       <div className="flex gap-2 pb-3">
-        <button type="button" onClick={() => go('signin')} className="min-h-11 rounded-full px-3.5 text-[14px] text-text">Sign in</button>
-        <button type="button" onClick={() => go('signup')} className="min-h-11 rounded-full bg-iri px-4 text-[14px] font-semibold text-navy">Join free</button>
+        <button type="button" onClick={() => go('signin')} className="min-h-11 rounded-full px-3.5 text-[14px] whitespace-nowrap text-text">Sign in</button>
+        <button type="button" onClick={() => go('signup')} className="min-h-11 rounded-full bg-iri px-4 text-[14px] font-semibold whitespace-nowrap text-navy">Join free</button>
       </div>
     </nav>
   )

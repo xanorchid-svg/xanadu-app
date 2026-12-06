@@ -131,7 +131,7 @@ export default function FacilitatorProfile() {
             </div>
           )) : (
             <div className="flex items-center justify-between gap-2.5 rounded-[14px] ring-rainbow p-3.5">
-              <span className="flex flex-col gap-0.5"><span className="text-[15px] font-semibold text-ink">[Certification or training]</span><span className="text-xs text-subtle">[School] · [Year]</span></span>
+              <span className="flex flex-col gap-0.5"><span className="text-[15px] font-semibold text-ink">Add a certification or training</span><span className="text-xs text-subtle">Where you trained and when</span></span>
               <span className="text-xs text-subtle">Not added</span>
             </div>
           )}

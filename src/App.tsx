@@ -94,7 +94,7 @@ export default function App() {
         {/* a slow aurora in the logo's colours drifts behind every screen */}
         <div className="xa-aurora" aria-hidden />
         <PhoneOnly>
-        <div className="relative z-[1] h-full">
+        <div className="xa-route relative z-[1] h-full">
         {/* keyed by path so each page mounts fresh, with its own scroll position and state */}
         <Suspense fallback={<Loading />}>
         <Routes location={location} key={location.pathname}>

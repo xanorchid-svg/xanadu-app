@@ -145,7 +145,7 @@ export default function SpaceProfile() {
               <div className="flex flex-wrap gap-2">{LANDSCAPES.filter((l) => space.lifestyle.includes(l)).map((l) => <LandChip key={l} name={l} on />)}</div>
               <span className="text-[13px] text-muted">{[STAYS.filter((x) => space.lifestyle.includes(x)).join(' · '), space.lifestyle.includes('Work remotely') ? 'Good for remote work' : ''].filter(Boolean).join(' · ')}</span>
             </>
-          ) : <button type="button" onClick={startEdit} className="self-start text-left text-[13px] text-subtle">[Your landscape, what you welcome (classes, stays, community living) and remote work. Seekers are matched on these.] <span className="text-iri font-semibold">Add ›</span></button>}
+          ) : <button type="button" onClick={startEdit} className="self-start text-left text-[13px] text-subtle">Add your landscape, what you welcome (classes, stays, community living) and remote work. Seekers are matched on these. <span className="text-iri font-semibold">Add ›</span></button>}
         </section>
 
         {space.volunteerExchange && (

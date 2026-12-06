@@ -154,7 +154,7 @@ function TabBar({ tabs, center, label }: { tabs: Tab[]; center?: Tab; label: str
       </Link>
       {left.map(item)}
       {center && (
-        <Link to={center.to} aria-label={center.label} className="xa-tabbar-center -mt-1.5 flex h-13 w-13 items-center justify-center rounded-full bg-iri text-navy shadow-[0_0_22px_-2px_rgba(181,139,224,.7)] hover:text-navy">{center.icon}</Link>
+        <Link to={center.to} aria-label={center.label} className="xa-tabbar-center -mt-1.5 flex h-13 w-13 items-center justify-center rounded-full bg-iri text-navy shadow-[0_0_22px_-2px_rgba(181,139,224,.7)] hover:text-navy">{center.icon}<span className="xa-tabbar-center-label hidden text-[14px] font-semibold">{center.label}</span></Link>
       )}
       {right.map(item)}
     </nav>

@@ -252,3 +252,9 @@ button { font: inherit; }
   /* no card while the logo plays its entrance; it appears with the form */
   .xa-signin[aria-hidden='true'] > .xa-signin-card { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+@media (min-width: 1024px) {
+  /* setup flows and other full-page forms (new offering, welcome) sit in a centered column; the intro stays full screen */
+  .xa-route > :not(.xa-screen):not(.xa-full) { max-width: 760px; margin-inline: auto; }
+  .xa-tabbar .xa-tabbar-center { gap: 8px; }
+  .xa-tabbar .xa-tabbar-center .xa-tabbar-center-label { display: inline; }
+}
