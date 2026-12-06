@@ -14,6 +14,12 @@ import { EMPTY_SPACE, savePrivateDetails, uploadPhotos, useSpaceProfile, type Re
 import { friendlyError, supabase } from '../lib/supabase'
 
 const HOST_PRACTICES = PRACTICES.filter((p) => p !== 'Trainings')
+// what a Facilitator holds (pick any), then what, for each (Xan, Dec 5, 2026)
+const HOLDS = [
+  { label: 'One-on-one sessions', ask: 'What one-on-one sessions?', hint: 'e.g. Thai massage, 90 min, $80 · Breathwork coaching, 60 min, $60' },
+  { label: 'Classes', ask: 'What classes?', hint: 'e.g. Vinyasa yoga, Tuesdays 7 am at Harmony · Sound bath, Sundays' },
+  { label: 'Retreats', ask: 'What retreats?', hint: 'e.g. 5-day women’s breathwork retreat, twice a year' },
+]
 
 /** Shared frame for every setup flow: progress, a scrolling step, Back / Continue. */
 function Wizard({ steps, step, setStep, onFinish, finishLabel, busy, error, children, onSignOut, onCancel }: {
@@ -314,13 +320,20 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
   // where Seekers and the team can see their work, and the one-on-one sessions they'd offer (kept private with the application)
   const [website, setWebsite] = useState('')
   const [instagram, setInstagram] = useState('')
-  const [offering, setOffering] = useState('')
+  // what they hold (pick any) and what, for each (Xan, Dec 5, 2026), plus how to reach them
+  const [holds, setHolds] = useState<string[]>([])
+  const [holdWhat, setHoldWhat] = useState<Record<string, string>>({})
+  const [phone, setPhone] = useState('')
+  const [contactEmail, setContactEmail] = useState(session?.user.email ?? '')
   const heard = useHeardFrom(profile?.heard_from ?? '')
   const [agreed, setAgreed] = useState(false)
   usePrivate((p) => {
     if (p.references_list?.length) setRefs(p.references_list); setInsurance(p.insurance ?? ''); setAgreed(!!p.agreed_guidelines)
     const line = (k: string) => (p.proof ?? '').match(new RegExp(`^${k}: (.*)$`, 'm'))?.[1] ?? ''
-    setWebsite(line('Website')); setInstagram(line('Instagram')); setOffering(line('Sessions they’d offer'))
+    setWebsite(line('Website')); setInstagram(line('Instagram')); if (p.phone) setPhone(p.phone)
+    const held = line('Holds').split(', ').filter((h) => HOLDS.some((x) => x.label === h))
+    if (held.length) { setHolds(held); setHoldWhat(Object.fromEntries(held.map((h) => [h, line(h)]))) }
+    if (line('Contact email')) setContactEmail(line('Contact email'))
   })
   const note = profile ? hostState(profile, 'facilitator').note : null
   const [busy, setBusy] = useState(false)
@@ -328,7 +341,11 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
 
   const go = (n: number) => {
     if (n > step && step === 0 && (!name.trim() || !town.trim())) { setError("Please add your name and where you're based."); return }
+    if (n > step && step === 0 && !phone.trim()) { setError('Please add your phone or WhatsApp so we can reach you.'); return }
+    if (n > step && step === 0 && !contactEmail.trim()) { setError('Please add your email.'); return }
     if (n > step && step === 0 && !adding && !update && !heard.pick) { setError('Please tell us where you heard about Xanadu.'); return }
+    if (n > step && step === 1 && !holds.length) { setError('Please choose what you hold: one-on-one sessions, classes or retreats.'); return }
+    if (n > step && step === 1 && holds.some((h) => !(holdWhat[h] ?? '').trim())) { setError('Please tell us what you offer for each one you chose.'); return }
     if (n > step && step === 1 && (!practices.length || !about.trim())) { setError('Please choose your practices and write a few words about your work.'); return }
     setError(''); setStep(n)
   }
@@ -343,8 +360,13 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
         name: name.trim(), photo_url: photoUrl ?? '', town: town.trim(), practices, languages: languages.trim(), about: about.trim(), heard_from: heard.value,
         trainings: trainings.filter((t) => t.title.trim()),
       })
-      const proof = [website.trim() && `Website: ${website.trim()}`, instagram.trim() && `Instagram: ${instagram.trim()}`, offering.trim() && `Sessions they’d offer: ${offering.trim().replace(/\n+/g, ' ')}`].filter(Boolean).join('\n')
-      const e2 = e1 ?? await savePrivateDetails(session!.user.id, { references_list: cleanRefs, insurance: insurance.trim(), agreed_guidelines: true, ...(proof ? { proof } : {}) })
+      const proof = [
+        `Holds: ${holds.join(', ')}`,
+        ...holds.map((h) => `${h}: ${(holdWhat[h] ?? '').trim().replace(/\n+/g, ' ')}`),
+        website.trim() && `Website: ${website.trim()}`, instagram.trim() && `Instagram: ${instagram.trim()}`,
+        contactEmail.trim() && contactEmail.trim().toLowerCase() !== (session?.user.email ?? '').toLowerCase() && `Contact email: ${contactEmail.trim()}`,
+      ].filter(Boolean).join('\n')
+      const e2 = e1 ?? await savePrivateDetails(session!.user.id, { references_list: cleanRefs, insurance: insurance.trim(), agreed_guidelines: true, proof, phone: phone.trim() })
       const e3 = e2 ?? (update ? null : await updateProfile({ onboarded: true }))
       const e4 = e3 ?? await after('facilitator', update)
       if (e4) { setError(friendlyError(e4)); setBusy(false) }
@@ -366,16 +388,21 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
           <AvatarPicker photo={photo} onChange={setPhoto} />
           <TextField label="Your name" value={name} onChange={setName} autoComplete="name" />
           <TextField label="Where you're based" value={town} onChange={setTown} placeholder="e.g. Ubud, Bali" />
+          <TextField label="Phone / WhatsApp" type="tel" value={phone} onChange={setPhone} autoComplete="tel" placeholder="+506 8888 8888 · private to the Xanadu team" />
+          <TextField label="Email" type="email" value={contactEmail} onChange={setContactEmail} autoComplete="email" placeholder="you@example.com" />
           {!adding && !update && <HeardFrom h={heard} />}
         </>
       )}
       {step === 1 && (
         <>
           <Title sub="Seekers find you by what you hold.">Your practice</Title>
-          <PracticePicker label="What you offer" options={HOST_PRACTICES.filter((p) => p !== 'Residencies')} value={practices} onChange={setPractices} />
+          <PracticePicker label="I hold (choose all that fit)" options={HOLDS.map((h) => h.label)} value={holds} onChange={setHolds} />
+          {HOLDS.filter((h) => holds.includes(h.label)).map((h) => (
+            <TextArea key={h.label} label={h.ask} value={holdWhat[h.label] ?? ''} onChange={(v) => setHoldWhat((w) => ({ ...w, [h.label]: v }))} rows={3} placeholder={h.hint} />
+          ))}
+          <PracticePicker label="Practices" options={HOST_PRACTICES.filter((p) => p !== 'Residencies')} value={practices} onChange={setPractices} />
           <TextField label="Languages" value={languages} onChange={setLanguages} placeholder="e.g. English, Español" />
           <TextArea label="About you" value={about} onChange={setAbout} rows={6} placeholder="How you came to this work and what people can expect when they sit with you." />
-          <TextArea label="One-on-one sessions you’d offer (optional)" value={offering} onChange={setOffering} rows={3} placeholder="e.g. Thai massage, 90 min, $80 · Breathwork coaching, 60 min, $60" />
           <TextField label="Website (optional)" value={website} onChange={setWebsite} placeholder="yourwebsite.com" />
           <TextField label="Instagram (optional)" value={instagram} onChange={setInstagram} placeholder="@yourname" />
         </>

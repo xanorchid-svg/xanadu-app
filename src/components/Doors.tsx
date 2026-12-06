@@ -36,7 +36,7 @@ function ApplyAsFacilitator() {
   return (
     <div className="flex flex-col gap-2 rounded-[20px] bg-surface p-4">
       <span className="font-display text-[22px] leading-tight text-ink">Want to offer a session?</span>
-      <span className="text-[13px] leading-normal text-subtle">Apply as a Facilitator: your name, your website and Instagram, and the sessions you’d offer. Applying is free, and every guide is personally reviewed.</span>
+      <span className="text-[13px] leading-normal text-subtle">Apply as a Facilitator: tell us what you hold (one-on-one sessions, classes or retreats) and how to reach you. Applying is free, and every guide is personally reviewed.</span>
       <button type="button" disabled={busy} onClick={go} className="mt-1 min-h-12 rounded-2xl bg-iri text-[15px] font-semibold text-navy">
         {pending ? 'Your application · In review' : busy ? '…' : 'Apply as a Facilitator'}
       </button>
