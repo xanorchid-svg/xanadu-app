@@ -311,9 +311,17 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
   const [trainings, setTrainings] = useState<Training[]>(applied && profile?.trainings?.length ? profile.trainings : [{ title: '', school: '', year: '' }])
   const [refs, setRefs] = useState<Reference[]>([{ name: '', contact: '' }])
   const [insurance, setInsurance] = useState('')
+  // where Seekers and the team can see their work, and the one-on-one sessions they'd offer (kept private with the application)
+  const [website, setWebsite] = useState('')
+  const [instagram, setInstagram] = useState('')
+  const [offering, setOffering] = useState('')
   const heard = useHeardFrom(profile?.heard_from ?? '')
   const [agreed, setAgreed] = useState(false)
-  usePrivate((p) => { if (p.references_list?.length) setRefs(p.references_list); setInsurance(p.insurance ?? ''); setAgreed(!!p.agreed_guidelines) })
+  usePrivate((p) => {
+    if (p.references_list?.length) setRefs(p.references_list); setInsurance(p.insurance ?? ''); setAgreed(!!p.agreed_guidelines)
+    const line = (k: string) => (p.proof ?? '').match(new RegExp(`^${k}: (.*)$`, 'm'))?.[1] ?? ''
+    setWebsite(line('Website')); setInstagram(line('Instagram')); setOffering(line('Sessions they’d offer'))
+  })
   const note = profile ? hostState(profile, 'facilitator').note : null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -335,7 +343,8 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
         name: name.trim(), photo_url: photoUrl ?? '', town: town.trim(), practices, languages: languages.trim(), about: about.trim(), heard_from: heard.value,
         trainings: trainings.filter((t) => t.title.trim()),
       })
-      const e2 = e1 ?? await savePrivateDetails(session!.user.id, { references_list: cleanRefs, insurance: insurance.trim(), agreed_guidelines: true })
+      const proof = [website.trim() && `Website: ${website.trim()}`, instagram.trim() && `Instagram: ${instagram.trim()}`, offering.trim() && `Sessions they’d offer: ${offering.trim().replace(/\n+/g, ' ')}`].filter(Boolean).join('\n')
+      const e2 = e1 ?? await savePrivateDetails(session!.user.id, { references_list: cleanRefs, insurance: insurance.trim(), agreed_guidelines: true, ...(proof ? { proof } : {}) })
       const e3 = e2 ?? (update ? null : await updateProfile({ onboarded: true }))
       const e4 = e3 ?? await after('facilitator', update)
       if (e4) { setError(friendlyError(e4)); setBusy(false) }
@@ -366,6 +375,9 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
           <PracticePicker label="What you offer" options={HOST_PRACTICES.filter((p) => p !== 'Residencies')} value={practices} onChange={setPractices} />
           <TextField label="Languages" value={languages} onChange={setLanguages} placeholder="e.g. English, Español" />
           <TextArea label="About you" value={about} onChange={setAbout} rows={6} placeholder="How you came to this work and what people can expect when they sit with you." />
+          <TextArea label="One-on-one sessions you’d offer (optional)" value={offering} onChange={setOffering} rows={3} placeholder="e.g. Thai massage, 90 min, $80 · Breathwork coaching, 60 min, $60" />
+          <TextField label="Website (optional)" value={website} onChange={setWebsite} placeholder="yourwebsite.com" />
+          <TextField label="Instagram (optional)" value={instagram} onChange={setInstagram} placeholder="@yourname" />
         </>
       )}
       {step === 2 && (

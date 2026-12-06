@@ -1,7 +1,6 @@
 import { useUnreadDot } from '../threads'
 import { useAuth } from '../auth'
 import { useMemberReviews, type ReviewTarget } from '../events'
-import { OpensWithDoors } from './Doors'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { IconBack, IconCalendar, IconChat, IconCompass, IconHome, IconPeople, IconPin, IconPlus, IconUser } from './icons'
@@ -237,9 +236,7 @@ export function Checklist({ title, items, done }: { title: string; items: { id: 
  * They only appear once the space or Facilitator has been approved on Xanadu (the database enforces this).
  */
 export function Reviews({ kind, id, emptyText }: { kind: ReviewTarget; id?: string; emptyText: string }) {
-  const { profile, access } = useAuth()
-  const s = useMemberReviews(kind, (profile?.role === 'seeker' && !access) ? undefined : id)
-  if (profile?.role === 'seeker' && !access) return <OpensWithDoors what="Reviews" />
+  const s = useMemberReviews(kind, id)
   const count = s?.count ?? 0
   const avg = s?.average ?? null
   const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })

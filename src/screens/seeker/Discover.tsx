@@ -58,7 +58,7 @@ export default function Discover() {
   const [query, setQuery] = useState('')
   const [f, setF] = useFilters()
   const [sheet, setSheet] = useState(false)
-  const { profile } = useAuth()
+  const { profile, access } = useAuth()
   const { matches } = useMatches(6)
   const [keywords] = useMyKeywords()
   const { services, providers } = useServices()
@@ -243,10 +243,12 @@ export default function Discover() {
         {!filtering && (
           <section className="flex flex-col gap-3">
             <div className="flex items-end justify-between gap-3">
-              <div className="flex flex-col gap-0.5"><H2>Sessions</H2><span className="text-xs text-subtle">One-on-one with practitioners Xanadu has welcomed</span></div>
-              <Link to="/sessions" className="flex min-h-9 flex-none items-center text-[13px] no-underline">See all ›</Link>
+              <div className="flex flex-col gap-0.5"><H2>Sessions{!access && <span className="ml-2 align-middle text-[11px] font-semibold tracking-[0.14em] text-gold-soft uppercase">Coming soon</span>}</H2><span className="text-xs text-subtle">One-on-one with practitioners Xanadu has welcomed</span></div>
+              {access && <Link to="/sessions" className="flex min-h-9 flex-none items-center text-[13px] no-underline">See all ›</Link>}
             </div>
-            {services.length > 0
+            {!access
+              ? <RowLink to="/sessions" title="Bodywork, guidance, private classes, retreat chefs" sub="Coming soon: we’ll let you know once they’re live. Want to offer a session? Apply as a Facilitator." />
+              : services.length > 0
               ? <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1">{services.slice(0, 10).map((x) => <ServiceCard key={x.id} s={x} p={providers[x.owner_id]} wide={false} />)}</div>
               : <RowLink to="/sessions" title="Bodywork, guidance, private classes, retreat chefs" sub="Trusted practitioners are joining now. See what’s coming." />}
           </section>

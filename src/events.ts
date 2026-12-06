@@ -340,7 +340,9 @@ export function useAttendees(eventId: string | undefined) {
   const reload = useCallback(async () => {
     if (!eventId) return
     const { data } = await supabase.rpc('event_attendees', { p_event: eventId })
-    setA((data as Attendees | null) ?? { going: 0, me: false, visible: false, people: [] })
+    const d = data as Attendees | null
+    // never let an odd answer blank the event page
+    setA(d && Array.isArray(d.people) ? d : { going: 0, me: false, visible: false, people: [] })
   }, [eventId])
   useEffect(() => { reload() }, [reload])
   return { attendees: a, reload }

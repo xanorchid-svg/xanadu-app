@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
-import { OnListGoing } from './Doors'
 import { requestConnection } from '../community'
 import { fetchMyReviews, saveReviews, setGoing, useAttendees, type Attendee, type CommunityEvent, type ReviewTarget } from '../events'
 
@@ -17,7 +16,7 @@ const Face = ({ src, name, size = 40 }: { src?: string | null; name: string; siz
  * who's going, with a way to connect. Once the event has happened, those who went are asked how it was.
  */
 export default function EventGoing({ e }: { e: CommunityEvent }) {
-  const { session, profile, access } = useAuth()
+  const { session, profile } = useAuth()
   const { attendees, reload } = useAttendees(e.id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -29,7 +28,6 @@ export default function EventGoing({ e }: { e: CommunityEvent }) {
   const isSeeker = profile?.role === 'seeker'
 
   useEffect(() => { if (attendees?.me && started) fetchMyReviews(e.id).then((r) => setReviewed(r.length > 0)) }, [attendees?.me, started, e.id])
-  if (session && profile?.role === 'seeker' && !access) return <OnListGoing over={!!e.start_date && (e.end_date || e.start_date) < todayIso} />
   if (!attendees || !session) return null
   const { going, me, visible, people } = attendees
   const others = going - (me ? 1 : 0) - people.length

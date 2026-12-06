@@ -3,7 +3,7 @@
  */
 
 /** What a Seeker can say they're seeking (sign-up and profile). */
-export const SEEKER_ALIGN = ['Yoga', 'Breathwork', 'Meditation', 'Sound', 'Music', 'Ecstatic dance', 'Acro', 'Kirtan', 'Bodywork & therapy', 'Family constellations', 'Trainings', "Women's retreats", "Men's retreats", 'Community gatherings', 'Permaculture', 'Residencies', 'Recovery programs']
+export const SEEKER_ALIGN = ['Yoga', 'Breathwork', 'Meditation', 'Sound', 'Music', 'Ecstatic dance', 'Acro', 'Kirtan', 'Bodywork & therapy', 'Family constellations', 'Trainings', "Women's retreats", "Men's retreats", 'Community gatherings', 'Permaculture', 'Residencies'] // 'Recovery programs' paused (Dec 5, 2026)
 
 /**
  * Way of living. Seekers say how they want to take part; spaces say what they welcome.
@@ -28,7 +28,8 @@ export type Role = 'Seeker' | 'Container' | 'Facilitator'
 
 export const PRACTICES = [
   'Yoga', 'Breathwork', 'Meditation', 'Sound', 'Ecstatic dance', 'Kirtan', 'Bodywork & therapy', 'Trainings', "Women's", "Men's",
-  'Residencies', 'Recovery programs',
+  'Residencies',
+  // 'Recovery programs' is paused for now (Xan, Dec 5, 2026)
 ] as const
 
 /**
