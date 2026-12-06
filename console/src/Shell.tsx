@@ -14,6 +14,7 @@ export const NAV: Item[] = [
   { to: '/waitlist', label: 'Waitlist', icon: 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z' },
   { to: '/spaces', label: 'Spaces', icon: 'M3 20h18M5 20V10l7-6 7 6v10M10 20v-5h4v5' },
   { to: '/emails', label: 'Emails', icon: 'M3 6h18v12H3zM3 7l9 6 9-6' },
+  { to: '/promotion', label: 'Promotion', icon: 'M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a3 3 0 010 6M18 6.5a7 7 0 010 11' },
   { to: '/instagram', label: 'Instagram', icon: 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM12 8a4 4 0 100 8 4 4 0 000-8zM17.5 6.5h.01' },
   { to: '/brand', label: 'Brand', icon: 'M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z' },
   { to: '/safety', label: 'Safety', icon: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z' },

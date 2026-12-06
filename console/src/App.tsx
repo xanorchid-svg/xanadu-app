@@ -18,6 +18,7 @@ const Spaces = lazy(() => import('./screens/Spaces'))
 const Safety = lazy(() => import('./screens/Safety'))
 const Emails = lazy(() => import('./screens/Emails'))
 const Instagram = lazy(() => import('./screens/Instagram'))
+const Promotion = lazy(() => import('./screens/Promotion'))
 const Waitlist = lazy(() => import('./screens/Waitlist'))
 const CommunityEvents = lazy(() => import('./screens/CommunityEvents'))
 const Brand = lazy(() => import('./screens/Brand'))
@@ -43,6 +44,8 @@ function Door() {
         <Route path="safety" element={<Safety />} />
         <Route path="emails" element={<Emails />} />
         <Route path="instagram" element={<Instagram />} />
+        <Route path="promotion" element={<Promotion />} />
+        <Route path="promotion/:tab" element={<Promotion />} />
         <Route path="brand" element={<Brand />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
