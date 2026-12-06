@@ -216,6 +216,9 @@ button { font: inherit; }
 /* ---------- Laptops and desktops (Dec 5, 2026): the tab bar becomes a left sidebar and pages sit in a wide, centered column.
    Phones, tablets and the iPhone app are unchanged. ---------- */
 @media (min-width: 1024px) {
+  /* pages with a tab bar use the whole screen with a sidebar; sign-in, setup and single pages sit in a centered column */
+  .xa-app { max-width: 600px; }
+  .xa-app:has(.xa-tabbar) { max-width: none; box-shadow: none; }
   .xa-screen:has(> .xa-tabbar) { flex-direction: row-reverse; }
   .xa-tabbar {
     width: 248px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px;

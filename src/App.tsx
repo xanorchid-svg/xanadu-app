@@ -90,7 +90,7 @@ export default function App() {
   return (
     <div className="flex h-dvh justify-center bg-navy-deep">
       {/* Fills every phone edge to edge; a phone-width column on tablets; full width with a sidebar on laptops (index.css) */}
-      <div className="relative h-full w-full overflow-hidden bg-navy sm:max-w-[430px] sm:shadow-[0_0_80px_rgba(0,0,0,0.45)] lg:max-w-none lg:shadow-none">
+      <div className="xa-app relative h-full w-full overflow-hidden bg-navy sm:max-w-[430px] sm:shadow-[0_0_80px_rgba(0,0,0,0.45)]">
         {/* a slow aurora in the logo's colours drifts behind every screen */}
         <div className="xa-aurora" aria-hidden />
         <PhoneOnly>
