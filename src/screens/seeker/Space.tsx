@@ -65,7 +65,7 @@ export default function Space() {
 
   return (
     <Screen>
-      <div className="relative flex h-[280px] flex-col bg-portal px-4 pt-safe">
+      <div className="relative flex h-[280px] flex-col bg-portal px-4 pt-safe lg:h-[460px]">
         {space.photos[0] && <img decoding="async" src={space.photos[0]} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         <div className="relative flex justify-between">
           {back}

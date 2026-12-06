@@ -58,8 +58,10 @@ export default function EventPage() {
 
   return (
     <Screen>
-      <div className="relative flex min-h-[260px] flex-col bg-portal px-4 pt-safe pb-4">
-        {e.photo_url && <img decoding="async" src={e.photo_url} alt={`Poster for ${e.title}`} className="absolute inset-0 h-full w-full object-cover" />}
+      {/* the whole poster, readable on every screen: shown in full over a soft blurred copy of itself */}
+      <div className={`relative flex flex-col overflow-hidden px-4 pt-safe pb-4 ${e.photo_url ? 'h-[min(64vh,560px)] bg-navy-deep' : 'min-h-[260px] bg-portal'}`}>
+        {e.photo_url && <img decoding="async" src={e.photo_url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl" />}
+        {e.photo_url && <img decoding="async" src={e.photo_url} alt={`Poster for ${e.title}`} className="absolute inset-0 h-full w-full object-contain p-3 pt-[max(12px,env(safe-area-inset-top))]" />}
         <div className="relative flex">{back}</div>
       </div>
 

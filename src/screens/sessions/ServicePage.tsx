@@ -62,7 +62,7 @@ export default function ServicePage() {
 
   return (
     <Screen>
-      <div className="relative flex min-h-[240px] flex-col bg-portal px-4 pt-safe pb-4">
+      <div className="relative flex min-h-[240px] flex-col bg-portal px-4 pt-safe pb-4 lg:min-h-[420px]">
         {(s.photo_url || p?.photo_url) && <img decoding="async" src={s.photo_url || p?.photo_url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         <div className="relative flex">{back}</div>
       </div>

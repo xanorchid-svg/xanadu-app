@@ -138,7 +138,7 @@ export default function Experience() {
 
   return (
     <Screen footer={footer}>
-      <div className="relative flex h-[300px] flex-col bg-portal px-4 pt-safe pb-4">
+      <div className="relative flex h-[300px] flex-col bg-portal px-4 pt-safe pb-4 lg:h-[460px]">
         {cover && <img decoding="async" src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         <div className="relative flex justify-between">
           {back}

@@ -180,17 +180,17 @@ export default function Intro() {
       <form
         onSubmit={(e) => { e.preventDefault(); submit() }}
         aria-hidden={!login}
-        className="relative flex h-full flex-col overflow-y-auto px-[22px] pt-[max(56px,calc(env(safe-area-inset-top)+28px))] pb-safe"
+        className="xa-signin relative flex h-full flex-col overflow-y-auto px-[22px] pt-[max(56px,calc(env(safe-area-inset-top)+28px))] pb-safe"
         style={{ pointerEvents: login ? 'auto' : 'none' }}
       >
         <img decoding="async" src="/logo-wordmark-clean.webp" alt="Xanadu — a network for awakening places"
           className="mx-auto block w-[270px] max-w-full select-none"
           style={{ filter: 'brightness(0) invert(1) sepia(.18) brightness(.97)', ...rise(0) }} />
 
-        <div className="min-h-8 flex-1" />
+        <div className="xa-signin-gap min-h-8 flex-1" />
 
         {mode === 'check-email' ? (
-          <div className="flex flex-col gap-3 rounded-[22px] bg-navy/80 p-5 backdrop-blur-sm" style={rise(1)}>
+          <div className="xa-signin-card flex flex-col gap-3 rounded-[22px] bg-navy/80 p-5 backdrop-blur-sm" style={rise(1)}>
             <h1 className="m-0 font-display text-[30px] leading-[1.05] font-medium text-ink">Check your email</h1>
             <p className="m-0 text-[15px] leading-relaxed text-muted">{`We sent a link to ${email.trim()}. Tap it to confirm your account, and you'll come right back here to set up your profile.`}</p>
             {error && <p role="alert" className="m-0 text-[13px] text-gold-pale">{error}</p>}
@@ -199,7 +199,7 @@ export default function Intro() {
             <button type="button" onClick={() => { setMode('signin'); setInfo(''); setError('') }} className="min-h-10 text-sm text-gold-soft">Back to sign in</button>
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="xa-signin-card flex flex-col gap-2.5">
             <div className="flex flex-col gap-1" style={rise(1)}>
               <h1 className="m-0 font-display text-[32px] leading-[1.05] font-medium text-ink">
                 {signup ? <>Join <em className="text-gold-soft">Xanadu</em></> : <>Xanadu begins <em className="text-gold-soft">with you.</em></>}

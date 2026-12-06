@@ -216,9 +216,8 @@ button { font: inherit; }
 /* ---------- Laptops and desktops (Dec 5, 2026): the tab bar becomes a left sidebar and pages sit in a wide, centered column.
    Phones, tablets and the iPhone app are unchanged. ---------- */
 @media (min-width: 1024px) {
-  /* pages with a tab bar use the whole screen with a sidebar; sign-in, setup and single pages sit in a centered column */
-  .xa-app { max-width: 600px; }
-  .xa-app:has(.xa-tabbar) { max-width: none; box-shadow: none; }
+  /* every page fills the screen; pages with a tab bar get the sidebar, the rest keep their content in a centered column */
+  .xa-app { max-width: none; box-shadow: none; }
   .xa-screen:has(> .xa-tabbar) { flex-direction: row-reverse; }
   .xa-tabbar {
     width: 248px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px;
@@ -235,4 +234,21 @@ button { font: inherit; }
   .xa-tabbar > a > span[aria-hidden]:last-child { display: none; }
   .xa-tabbar .xa-tabbar-center { order: 99; margin: 18px 14px 0; width: auto; height: 48px; border-radius: 14px; }
   .xa-screen > main > * { max-width: 920px; margin-inline: auto; width: 100%; }
+}
+
+/* Laptops: the sign-in and join form floats as a card over the full-screen logo */
+@media (min-width: 1024px) {
+  .xa-signin { align-items: center; justify-content: center; padding-top: 48px; padding-bottom: 48px; }
+  .xa-signin > .xa-signin-gap { display: none; }
+  .xa-signin > img { width: 300px; margin-bottom: 22px; }
+  .xa-signin > .xa-signin-card {
+    transition: background .9s ease, box-shadow .9s ease, backdrop-filter .9s ease;
+    width: 460px; max-width: 100%; padding: 28px; border-radius: 26px;
+    background: rgba(16, 27, 44, .78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(246, 241, 232, .08);
+  }
+}
+@media (min-width: 1024px) {
+  /* no card while the logo plays its entrance; it appears with the form */
+  .xa-signin[aria-hidden='true'] > .xa-signin-card { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
