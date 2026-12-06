@@ -19,3 +19,5 @@ export const IconPhoto = ({ size = 18, className }: P) => <svg {...base(size)} c
 export const IconStar = ({ size = 28, className }: P) => <svg {...base(size)} strokeWidth={1.3} className={className}><path d="M12 2v6M12 16v6M2 12h6M16 12h6" /><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z" /></svg>
 export const IconChart = ({ size = 22, className }: P) => <svg {...base(size)} strokeWidth={1.4} className={className}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2" /></svg>
 export const IconSettings = ({ size = 20, className }: P) => <svg {...base(size)} className={className}><circle cx="12" cy="12" r="3" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
+/** A lantern: what the community lights the way to (Looking for something else?). */
+export const IconLantern = ({ size, className }: P) => <svg {...base(size)} className={className}><path d="M9 4h6M12 2v2" /><path d="M8 7h8l1 3v7l-1 3H8l-1-3v-7z" /><path d="M12 11.5c1 1 1.4 2 1.4 2.8a1.4 1.4 0 0 1-2.8 0c0-.8.4-1.8 1.4-2.8z" /></svg>

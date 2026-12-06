@@ -3,7 +3,7 @@ import { useAuth } from '../auth'
 import { useMemberReviews, type ReviewTarget } from '../events'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { IconBack, IconCalendar, IconChat, IconCompass, IconHome, IconPeople, IconPin, IconPlus, IconUser } from './icons'
+import { IconBack, IconCalendar, IconChat, IconCompass, IconHome, IconLantern, IconPeople, IconPin, IconPlus, IconUser } from './icons'
 
 /** Full-height screen: scrolling content plus an optional fixed footer (tab bar or action bar). */
 export function Screen({ children, footer, header, className = '' }: { children: ReactNode; footer?: ReactNode; header?: ReactNode; className?: string }) {
@@ -164,6 +164,7 @@ export const SeekerTabs = () => (
   <TabBar label="Main" tabs={[
     { to: '/discover', label: 'Discover', icon: <IconCompass /> },
     { to: '/calendar', label: 'Calendar', icon: <IconCalendar /> },
+    { to: '/local', label: 'Local', icon: <IconLantern /> },
     { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
     { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
     { to: '/you', label: 'You', icon: <IconUser /> },
@@ -202,6 +203,7 @@ export const FacilitatorTabs = () => {
   <TabBar label="Facilitator" tabs={[
     { to: '/facilitator', label: 'Home', icon: <IconHome /> },
     { to: '/facilitator/spaces', label: 'Spaces', icon: <IconPin /> },
+    { to: '/local', label: 'Local', icon: <IconLantern /> },
     { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
     { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
     { to: '/facilitator/profile', label: 'Profile', icon: <IconUser /> },

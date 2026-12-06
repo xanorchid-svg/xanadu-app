@@ -16,6 +16,7 @@ const Privacy = lazy(() => import('./screens/Legal').then((m) => ({ default: m.P
 const Terms = lazy(() => import('./screens/Legal').then((m) => ({ default: m.Terms })))
 const Discover = lazy(() => import('./screens/seeker/Discover'))
 const Calendar = lazy(() => import('./screens/seeker/Calendar'))
+const Local = lazy(() => import('./screens/seeker/Local'))
 const ShareEvent = lazy(() => import('./screens/events/ShareEvent'))
 const EventPage = lazy(() => import('./screens/events/EventPage'))
 const Experience = lazy(() => import('./screens/seeker/Experience'))
@@ -107,6 +108,7 @@ export default function App() {
 
           <Route path="/discover" element={<RequireRole role="seeker"><Discover /></RequireRole>} />
           <Route path="/calendar" element={<RequireRole role="seeker" guests><Calendar /></RequireRole>} />
+          <Route path="/local" element={<RequireRole role="any" guests><Local /></RequireRole>} />
           <Route path="/experience/:id" element={<RequireRole role="any"><Experience /></RequireRole>} />
           <Route path="/space/:id" element={<RequireRole role="any"><Space /></RequireRole>} />
           <Route path="/event/:id" element={<RequireRole role="any" guests><EventPage /></RequireRole>} />
