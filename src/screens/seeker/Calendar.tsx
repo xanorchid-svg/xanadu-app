@@ -8,7 +8,7 @@ import CommunityEventCard from '../../components/CommunityEventCard'
 import FoundingInvite from '../../components/FoundingInvite'
 import { GuestBar, GuestInvite, MembersLink } from '../../components/Guest'
 import { useAuth } from '../../auth'
-import { CATEGORIES, inCategory, typesLabel, useCommunityEvents, type CommunityEvent } from '../../events'
+import { CATEGORIES, KIDS_TYPE, SCHOOLS, kidsOnly, inCategory, typesLabel, useCommunityEvents, type CommunityEvent } from '../../events'
 import TypePicker from '../../components/TypePicker'
 import { specialBetween, specialOn, type SpecialDay } from '../../specialDays'
 import { useListings, type Listing } from '../../store'
@@ -84,14 +84,15 @@ export default function Calendar() {
   }, [big])
   const loc = useMyLocation()
   const { listings, loading } = useListings()
-  const { events } = useCommunityEvents()
+  const { events } = useCommunityEvents({ kids: true })
   const { session } = useAuth()
   const guest = !session
 
   const countries = Array.from(new Set(listings.map((e) => e.space?.country.trim()).filter(Boolean) as string[])).sort()
   const all: Item[] = [
     ...listings.filter((e) => e.start_date && (place === 'Everywhere' || e.space?.country === place)),
-    ...events.filter((e) => e.start_date),
+    // kids' programs show only once Kids & family is picked
+    ...events.filter((e) => e.start_date && (!kidsOnly(e) || cats.includes(KIDS_TYPE))),
   ].sort((a, b) => (a.start_date ?? '').localeCompare(b.start_date ?? '') || minutes(timeOf(a)) - minutes(timeOf(b)))
   const typed = cats.length ? all.filter((e) => cats.some((c) => inCategory(e, c))) : all
   // where each is held, and how far that is from the chosen spot
@@ -107,7 +108,7 @@ export default function Calendar() {
   useEffect(() => { if (loc.me && miles(loc.me, NOSARA_CENTER) <= 30) setFromKey('me') }, [loc.me])
   const fromLabel = origin.key === 'me' ? 'you' : origin.label
   const askCard = !loc.me && !loc.skipped && loc.supported && loc.state !== 'denied'
-  const has = (label: string) => all.some((e) => inCategory(e, label))
+  const has = (label: string) => all.some((e) => inCategory(e, label)) || events.some((e) => kidsOnly(e) && inCategory(e, label))
 
   /** Quick periods: one tap for the common questions ("what's on this weekend?"). */
   const choose = (q: Quick) => {
@@ -280,6 +281,8 @@ export default function Calendar() {
         </div>
 
         <Segmented options={['List', 'Map'] as const} value={view} onChange={(v) => { setView(v); setPin(null) }} label="Show as a list or on a map" />
+
+        {cats.includes(KIDS_TYPE) && <Schooling />}
 
         {/* special days in these dates: moons, eclipses, solstices, holidays. Tap one to see that day */}
         {specials.length > 0 && (
@@ -466,5 +469,29 @@ function DatePicker({ today, from, to, dated, onDone }: { today: string; from: s
       </span>
       <span className="text-[11px] text-faint">Dots show days with something on. 🌕 full moon · 🌑 new moon · 🇨🇷 holiday.</span>
     </div>
+  )
+}
+
+/** Schools for families here for a season: shown whenever Kids & family is picked. */
+function Schooling() {
+  return (
+    <section className="flex flex-col gap-2" aria-label="Schooling">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-xs tracking-[0.14em] text-subtle uppercase">Schooling</span>
+        <span className="text-[12px] text-faint">For families here for a season</span>
+      </div>
+      <div className="-mx-5 flex snap-x gap-2.5 overflow-x-auto px-5 pb-0.5">
+        {SCHOOLS.map((s) => (
+          <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer"
+            className="ring-iri flex w-[78%] max-w-[300px] flex-none snap-start flex-col gap-1 rounded-[18px] bg-surface px-4 py-3.5 text-text no-underline">
+            <span className="text-[12px] font-semibold text-gold-soft">{s.kind}</span>
+            <span className="font-display text-[19px] leading-tight text-ink">{s.name}</span>
+            <span className="text-[13px] leading-snug text-subtle">{s.about}</span>
+            <span className="text-[12px] text-faint">{s.ages} · {s.where}</span>
+            <span className="mt-auto pt-1 text-[13px] font-semibold text-iri-teal">Visit their website ↗</span>
+          </a>
+        ))}
+      </div>
+    </section>
   )
 }

@@ -72,7 +72,7 @@ export const CATEGORIES: { label: string; tags: string[]; practices?: string[]; 
   { label: 'Retreats', tags: ['Retreat'], formats: ['Retreat'] },
   { label: 'Spanish & languages', tags: ['Language'] },
   // Family & nature
-  { label: 'Kids & family', tags: ['Kids & family'] },
+  { label: 'Kids & family', tags: ['Kids & family', 'For kids'] },
   { label: 'Nature & adventure', tags: ['Nature & adventure'] },
   { label: 'Permaculture & garden', tags: ['Permaculture'] },
   { label: 'Volunteering', tags: ['Volunteering'] },
@@ -235,7 +235,36 @@ export function useMyGoing() {
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 /** Approved community events that haven't ended. */
-export function useCommunityEvents() {
+/**
+ * Kids' programs (playgroups, kids' classes, camps; many from the Kids of Nosara group) carry the tag "For kids".
+ * They stay out of the everyday feed and show only once someone picks Kids & family. Same rule as the website.
+ */
+export const KIDS_TAG = 'For kids'
+export const KIDS_TYPE = 'Kids & family'
+export const kidsOnly = (e: { tags?: string[] | null }) => (e.tags ?? []).includes(KIDS_TAG)
+
+/** Schools for families staying a season, shown with the kids' gatherings (Xan, Dec 7, 2026). */
+export const SCHOOLS = [
+  {
+    name: 'Wild Child Playgarden & Wildschooling',
+    kind: 'Wildschooling · bilingual',
+    about: 'Nature-based learning inspired by Waldorf, forest school and Reggio Emilia. Join for a week, a month or the season.',
+    ages: 'Ages 1–13',
+    where: 'Nosara · Saturdays at Harmony Co-Op, Guiones',
+    url: 'https://wildchildnosara.com',
+  },
+  {
+    name: 'Casa de las Estrellas',
+    kind: 'Waldorf-inspired · bilingual',
+    about: 'A non-profit, teacher-run school in the forest by the sea, with mixed-age classrooms, gardening and handwork.',
+    ages: 'Preschool and elementary',
+    where: 'Playa Garza',
+    url: 'https://www.casadelasestrellas.org',
+  },
+]
+
+/** Live community events. Kids-only ones are left out unless { kids: true }. */
+export function useCommunityEvents({ kids = false }: { kids?: boolean } = {}) {
   const { session } = useAuth()
   const [events, setEvents] = useState<CommunityEvent[]>([])
   const [loading, setLoading] = useState(true)
@@ -246,11 +275,11 @@ export function useCommunityEvents() {
       .then(({ data }) => {
         if (!live) return
         const today = todayIso()
-        setEvents(((data as CommunityEvent[]) ?? []).filter((e) => !e.start_date || (e.end_date || e.start_date) >= today))
+        setEvents(((data as CommunityEvent[]) ?? []).filter((e) => (!e.start_date || (e.end_date || e.start_date) >= today) && (kids || !kidsOnly(e))))
         setLoading(false)
       })
     return () => { live = false }
-  }, [session])
+  }, [session, kids])
   return { events, loading }
 }
 
