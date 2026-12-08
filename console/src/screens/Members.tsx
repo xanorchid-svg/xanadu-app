@@ -162,7 +162,7 @@ function Drawer({ m, onClose, isMe, removal, history, onChanged }: {
 }) {
   const [thread, setThread] = useState<Msg[] | null>(null)
   const [acts, setActs] = useState<Act[]>([])
-  const [extra, setExtra] = useState<{ heard_from: string; community_removed: boolean; reports_against: number } | null>(null)
+  const [extra, setExtra] = useState<{ heard_from: string; community_removed: boolean; reports_against: number; prefs?: string[] | null } | null>(null)
 
   useEffect(() => {
     setThread(null)
@@ -219,6 +219,13 @@ function Drawer({ m, onClose, isMe, removal, history, onChanged }: {
           )}
           {m.practices && m.practices.length > 0 && (
             <Section title="Practices"><p className="text-[14px] text-text">{m.practices.join(' · ')}</p></Section>
+          )}
+          {extra?.prefs && extra.prefs.length > 0 && (
+            <Section title="Drawn to">
+              <div className="flex flex-wrap gap-1.5">
+                {extra.prefs.map((p) => <span key={p} className="rounded-full bg-surface px-2.5 py-1 text-[12.5px] text-text ring-1 ring-line-2">{p}</span>)}
+              </div>
+            </Section>
           )}
           {m.seeking && <Section title="Seeking"><p className="text-[14px] leading-relaxed text-text">{m.seeking}</p></Section>}
           {m.about && <Section title="About"><p className="whitespace-pre-line text-[14px] leading-relaxed text-text">{m.about}</p></Section>}
