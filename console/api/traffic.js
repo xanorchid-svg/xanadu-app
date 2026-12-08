@@ -18,15 +18,19 @@ async function isTeam(jwt) {
   return r.ok && (await r.json()) === true
 }
 
-async function vercel(path, params, token) {
+// Vercel's docs name the breakdown both "by" and "groupBy"; try "by" first and fall back once on a 400.
+async function vercel(path, params, token, byName = 'by') {
   const q = new URLSearchParams({ projectId: SITE_PROJECT, teamId: TEAM })
   for (const [k, v] of Object.entries(params)) {
-    if (Array.isArray(v)) v.forEach((x) => q.append(k, x))
-    else if (v !== undefined) q.set(k, String(v))
+    const key = k === 'by' ? byName : k
+    if (Array.isArray(v)) v.forEach((x) => q.append(key, x))
+    else if (v !== undefined) q.set(key, String(v))
   }
   const r = await fetch(`${API}/${path}?${q}`, { headers: { Authorization: `Bearer ${token}` } })
   const body = await r.json().catch(() => ({}))
   if (!r.ok) {
+    if (r.status === 400 && params.by && byName === 'by') return vercel(path, params, token, 'groupBy')
+    console.error('traffic: Vercel', path, r.status, JSON.stringify(body?.error || body).slice(0, 400))
     const err = new Error(body?.error?.message || `Vercel said ${r.status}`)
     err.code = body?.error?.code || String(r.status)
     throw err
