@@ -21,6 +21,7 @@ const Instagram = lazy(() => import('./screens/Instagram'))
 const Promotion = lazy(() => import('./screens/Promotion'))
 const Waitlist = lazy(() => import('./screens/Waitlist'))
 const CommunityEvents = lazy(() => import('./screens/CommunityEvents'))
+const Recommendations = lazy(() => import('./screens/Recommendations'))
 const Brand = lazy(() => import('./screens/Brand'))
 
 function Door() {
@@ -40,6 +41,7 @@ function Door() {
         <Route path="members" element={<Members />} />
         <Route path="waitlist" element={<Waitlist />} />
         <Route path="events" element={<CommunityEvents />} />
+        <Route path="local" element={<Recommendations />} />
         <Route path="spaces" element={<Spaces />} />
         <Route path="safety" element={<Safety />} />
         <Route path="emails" element={<Emails />} />

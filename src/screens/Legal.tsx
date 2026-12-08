@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CONTACT_EMAIL } from '../data'
 
-const UPDATED = 'October 5, 2026'
+const UPDATED = 'December 7, 2026'
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   const navigate = useNavigate()
@@ -43,6 +43,8 @@ export function Privacy() {
       </ul>
       <h2>Who we share it with</h2>
       <p>We don't sell your information. We use trusted providers to run the app: Supabase (database, sign-in and storage), Vercel (hosting), and Google or Apple if you choose to sign in with them. They process data only to provide their service to us.</p>
+      <h2>Listings and recommendations</h2>
+      <p>The Gatherings calendar and local recommendations include details about organizers, spaces and businesses (names, what they offer, where, and public links). Phone numbers and emails from community recommendations are kept by the Xanadu team and are not shown publicly. Anyone listed can ask us to see, correct or remove their details at {CONTACT_EMAIL}.</p>
       <h2>Your choices</h2>
       <ul>
         <li>Edit your profile at any time from the app.</li>
@@ -59,7 +61,7 @@ export function Privacy() {
 export function Terms() {
   return (
     <LegalPage title="Terms of Service">
-      <p>By creating a Xanadu account you agree to these terms.</p>
+      <p>By using Xanadu, including browsing Gatherings, or by creating an account, you agree to these terms.</p>
       <h2>Who can use Xanadu</h2>
       <p>You must be 18 or older and give accurate information about yourself, your space or your practice.</p>
       <h2>Hosts</h2>
@@ -73,6 +75,21 @@ export function Terms() {
         <li>Be kind. No harassment, hate, spam, or pressure of any kind.</li>
         <li>Meet in public and use your own judgment when meeting people from the app.</li>
         <li>We may remove content or accounts that break these terms.</li>
+      </ul>
+      <h2>Gatherings and community listings</h2>
+      <ul>
+        <li>The Gatherings calendar lists events run by independent organizers, spaces and studios. Most listings are gathered from what organizers share publicly or in Nosara community groups, or are submitted by the community. Unless a listing says it is from a verified host, Xanadu has not reviewed the organizer or the event.</li>
+        <li>Xanadu does not run, host or supervise these events and is not a party to anything you arrange with an organizer. Organizers are responsible for their events, safety, permits, prices and refunds.</li>
+        <li>Dates, times, prices and details can change or be wrong. Check with the organizer before you go.</li>
+        <li>You take part at your own risk and use your own judgment, especially for physical, emotional, ceremonial or intimate practices.</li>
+        <li>Organizers: if a listing is yours and you'd like it corrected, claimed or removed, use the link on the event page or write to {CONTACT_EMAIL}. We act on requests promptly.</li>
+        <li>Flyers and photos belong to their owners and are shown to promote their events. Owners can ask us to take them down at any time.</li>
+      </ul>
+      <h2>Local recommendations</h2>
+      <ul>
+        <li>"Looking for something else?" shows people and businesses the Nosara community has recommended. It reflects what community members said, not an endorsement or review by Xanadu.</li>
+        <li>We don't publish phone numbers or emails from community recommendations. Ask us and we'll share contact details where appropriate.</li>
+        <li>If you're listed and want your listing changed or removed, write to {CONTACT_EMAIL}.</li>
       </ul>
       <h2>Volunteer exchanges and bookings</h2>
       <p>Arrangements are between you and the host. Agree on hours, stay and expectations in writing before you travel.</p>

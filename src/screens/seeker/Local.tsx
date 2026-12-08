@@ -4,6 +4,8 @@ import { IconSearch } from '../../components/icons'
 import { GuestBar } from '../../components/Guest'
 import { useAuth } from '../../auth'
 import { supabase } from '../../lib/supabase'
+import { Link } from 'react-router-dom'
+import { CONTACT_EMAIL } from '../../data'
 
 /**
  * Looking for something else? What the Nosara community recommends when someone asks in the WhatsApp groups.
@@ -11,21 +13,15 @@ import { supabase } from '../../lib/supabase'
  */
 type Rec = {
   id: string; ask: string; category: string; name: string; about: string; area: string
-  phone: string; website: string; instagram: string; email: string; google_place_id: string; mentions: number
+  website: string; instagram: string; google_place_id: string; mentions: number; has_contact: boolean
 }
 const ORDER = ['Health & healing', 'Bodywork & beauty', 'Movement & practice', 'Kids & family', 'Pets', 'Home & repairs', 'Cars & getting around', 'Food & shops', 'Stays & spaces']
 
-/** Costa Rican mobiles and foreign numbers open WhatsApp; landlines (2…) open the phone. */
-function phoneLink(phone: string) {
-  const d = phone.replace(/\D/g, '')
-  if (!d) return null
-  const n = d.length === 8 ? `506${d}` : d
-  return n.startsWith('5062') ? { href: `tel:+${n}`, label: 'Call' } : { href: `https://wa.me/${n}`, label: 'WhatsApp' }
-}
+/** Phone numbers and emails stay with the Xanadu team (they came from the community groups); members ask us for them. */
+const askText = (r: Rec) => `Hi Xanadu, could you share the contact for ${r.name} (${r.ask})? Thank you!`
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return 'Website' } }
 
-function RecRow({ r }: { r: Rec }) {
-  const p = phoneLink(r.phone)
+function RecRow({ r, signedIn }: { r: Rec; signedIn: boolean }) {
   const link = 'text-[13px] text-iri-teal underline decoration-iri-teal/40 underline-offset-[3px]'
   return (
     <li className="flex flex-col gap-1 border-t border-line pt-3">
@@ -36,11 +32,12 @@ function RecRow({ r }: { r: Rec }) {
       {r.about && <p className="m-0 text-[14px] leading-relaxed text-muted">{r.about}</p>}
       {r.area && <span className="text-[12.5px] text-faint">{r.area}</span>}
       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1.5">
-        {p && <a href={p.href} target="_blank" rel="noopener" className={link}>{p.label}</a>}
         {r.website && <a href={r.website} target="_blank" rel="noopener" className={link}>{host(r.website)}</a>}
         {r.instagram && <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener" className={link}>@{r.instagram}</a>}
-        {r.email && <a href={`mailto:${r.email}`} className={link}>Email</a>}
         {r.google_place_id && <a href={`https://www.google.com/maps/place/?q=place_id:${r.google_place_id}`} target="_blank" rel="noopener" className={link}>Google reviews</a>}
+        {r.has_contact && (signedIn
+          ? <Link to={`/messages/team?draft=${encodeURIComponent(askText(r))}`} className={link}>Ask us for their number</Link>
+          : <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Contact for ${r.name}`)}&body=${encodeURIComponent(askText(r))}`} className={link}>Ask us for their number</a>)}
       </div>
     </li>
   )
@@ -56,7 +53,7 @@ export default function Local() {
   useEffect(() => {
     let live = true
     supabase.from('community_recommendations')
-      .select('id, ask, category, name, about, area, phone, website, instagram, email, google_place_id, mentions')
+      .select('id, ask, category, name, about, area, website, instagram, google_place_id, mentions, has_contact')
       .eq('status', 'live')
       .then(({ data }) => { if (live) setRows((data as Rec[]) ?? []) })
     return () => { live = false }
@@ -115,7 +112,7 @@ export default function Local() {
                   <span className="font-display text-[20px] leading-tight text-ink">{a.ask}</span>
                   <span className="text-[13px] text-subtle">{a.recs.length === 1 ? a.recs[0].name : `${a.recs.length} recommendations`} <span className="text-iri-teal">{shown ? '−' : '+'}</span></span>
                 </button>
-                {shown && <ul className="m-0 flex list-none flex-col gap-3 px-4 pb-4">{a.recs.map((r) => <RecRow key={r.id} r={r} />)}</ul>}
+                {shown && <ul className="m-0 flex list-none flex-col gap-3 px-4 pb-4">{a.recs.map((r) => <RecRow key={r.id} r={r} signedIn={!!session} />)}</ul>}
               </article>
             )
           })}
