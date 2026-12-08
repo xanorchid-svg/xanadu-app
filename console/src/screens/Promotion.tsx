@@ -47,7 +47,7 @@ And there's a door for everyone:
 
 *Seekers:* create a free account to save gatherings, see who's going, read real reviews and build your alignment.
 
-*Facilitators:* apply to share your classes and retreats, get reviews and grow your community. One-on-one sessions are coming soon.
+*Facilitators:* apply to share your classes and retreats, post your one-on-one services, get reviews and grow your community.
 
 *Containers (spaces):* list your space and gatherings and connect with aligned guides.
 
