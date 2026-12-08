@@ -53,7 +53,7 @@ Sign up as a seeker, or apply as a facilitator or container, to find the gatheri
 
 Xanadu is built on trust. Every facilitator and container is personally reviewed, and reviews are built by the community.
 
-Join at dreamxanadu.com, and message me with any questions. We grow together 🤍`,
+You can join or apply right from that page, and message me with any questions. We grow together 🤍`,
   },
 ]
 
