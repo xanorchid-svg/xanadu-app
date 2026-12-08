@@ -55,7 +55,7 @@ Every facilitator and container is personally reviewed. That's what makes Xanadu
 
 Join free or apply as a facilitator or container to get the most out of Xanadu: dreamxanadu.com
 
-Message me with any questions 🤍`,
+Message me with any questions. We grow together 🤍`,
   },
 ]
 
