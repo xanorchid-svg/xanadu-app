@@ -391,6 +391,7 @@ export default function Calendar() {
           </Link>)
         )}
         {!loading && <FoundingInvite />}
+        {/* "Looking for something else?" card paused (Dec 8, 2026) — Local services under review
         <Link to="/local" className="ring-iri flex items-center justify-between gap-3 rounded-[18px] bg-plum/70 px-4 py-3.5 no-underline">
           <span className="flex flex-col gap-0.5">
             <span className="font-display text-[19px] leading-tight text-ink">Looking for something else?</span>
@@ -398,6 +399,7 @@ export default function Calendar() {
           </span>
           <span className="text-iri-teal">›</span>
         </Link>
+        */}
         {guest && <GuestInvite />}
       </Page>
     </Screen>
