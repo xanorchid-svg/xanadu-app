@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Chip } from './ui'
-import { LANDSCAPES, LANDSCAPE_HUE, STAYS, WORK_STYLES } from '../data'
+import { LANDSCAPES, LANDSCAPE_HUE, SHOW_LANDSCAPES, STAYS, WORK_STYLES } from '../data'
 
 /** A landscape chip carries its own colour from the logo's iridescence. */
 export function LandChip({ name, on, onClick }: { name: string; on: boolean; onClick?: () => void }) {
@@ -46,7 +46,7 @@ export function LifestylePicker({ value, onChange, host = false }: { value: stri
         {work.map((w) => <Chip key={w} on={value.includes(w)} onClick={() => toggle(w)}>{host ? 'Yes, guests can work remotely' : w}</Chip>)}
       </Group>
       {/* seekers: landscapes are paused while Xanadu starts in Nosara; hosts still describe their surroundings */}
-      {host && (
+      {host && SHOW_LANDSCAPES && (
         <Group title="Your landscape" sub="What surrounds your space">
           {LANDSCAPES.map((l) => <LandChip key={l} name={l} on={value.includes(l)} onClick={() => toggle(l)} />)}
         </Group>

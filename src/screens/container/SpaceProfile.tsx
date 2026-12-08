@@ -9,7 +9,7 @@ import { Loading, useAuth } from '../../auth'
 import { IconPhoto } from '../../components/icons'
 import { StatusPill, dateRange } from '../../components/OfferingCard'
 import { useOfferings, useSpaceProfile, type SpaceProfile as SP } from '../../store'
-import { LANDSCAPES, placeLabel, PRACTICES, STAYS } from '../../data'
+import { LANDSCAPES, placeLabel, PRACTICES, SHOW_LANDSCAPES, STAYS } from '../../data'
 import { LandChip, LifestylePicker } from '../../components/Lifestyle'
 
 const h2 = 'm-0 font-display text-[22px] font-semibold text-ink'
@@ -142,10 +142,10 @@ export default function SpaceProfile() {
           <h2 className={h2}>Life here</h2>
           {space.lifestyle.length ? (
             <>
-              <div className="flex flex-wrap gap-2">{LANDSCAPES.filter((l) => space.lifestyle.includes(l)).map((l) => <LandChip key={l} name={l} on />)}</div>
+              <div className="flex flex-wrap gap-2">{LANDSCAPES.filter((l) => SHOW_LANDSCAPES && space.lifestyle.includes(l)).map((l) => <LandChip key={l} name={l} on />)}</div>
               <span className="text-[13px] text-muted">{[STAYS.filter((x) => space.lifestyle.includes(x)).join(' · '), space.lifestyle.includes('Work remotely') ? 'Good for remote work' : ''].filter(Boolean).join(' · ')}</span>
             </>
-          ) : <button type="button" onClick={startEdit} className="self-start text-left text-[13px] text-subtle">Add your landscape, what you welcome (classes, stays, community living) and remote work. Seekers are matched on these. <span className="text-iri font-semibold">Add ›</span></button>}
+          ) : <button type="button" onClick={startEdit} className="self-start text-left text-[13px] text-subtle">Add what you welcome (classes, stays, community living) and remote work. Seekers are matched on these. <span className="text-iri font-semibold">Add ›</span></button>}
         </section>
 
         {space.volunteerExchange && (

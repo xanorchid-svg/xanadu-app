@@ -16,6 +16,8 @@ export const WORK_STYLES = ['Work remotely', 'Volunteer exchange', 'Just be, no 
 /** How an offering's format reads to members ('Drop-in' is stored, 'Class or session' is shown). */
 export const formatLabel = (f: string) => (f === 'Drop-in' ? 'Class or session' : f)
 
+/** Landscapes (beach, jungle, mountains...) are paused everywhere while Xanadu is only in Nosara (Xan, Dec 8, 2026). Set true when it grows. */
+export const SHOW_LANDSCAPES = false
 export const LANDSCAPES = ['Beach', 'Ocean', 'Jungle', 'Mountains', 'Desert', 'Forest', 'Countryside', 'Town', 'City'] as const
 
 /** Each landscape picks up one colour from the logo's iridescence. */

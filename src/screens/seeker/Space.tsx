@@ -5,7 +5,7 @@ import { IconBack, IconHeart } from '../../components/icons'
 import ExperienceCard from '../../components/ExperienceCard'
 import { Loading, useAuth } from '../../auth'
 import { supabase } from '../../lib/supabase'
-import { LANDSCAPES, placeLabel, STAYS } from '../../data'
+import { LANDSCAPES, placeLabel, SHOW_LANDSCAPES, STAYS } from '../../data'
 import { LandChip } from '../../components/Lifestyle'
 import { fetchListings, useSaved, type Listing } from '../../store'
 import { ReportSheet } from '../../components/Report'
@@ -97,7 +97,7 @@ export default function Space() {
         {space.about && <p className="m-0 text-[15px] leading-relaxed whitespace-pre-line text-muted">{space.about}</p>}
         {(space.lifestyle ?? []).length > 0 && (() => {
           const life = space.lifestyle ?? []
-          const lands = LANDSCAPES.filter((l) => life.includes(l))
+          const lands = SHOW_LANDSCAPES ? LANDSCAPES.filter((l) => life.includes(l)) : []
           const stays = STAYS.filter((x) => life.includes(x))
           return (
             <section className="ring-iri flex flex-col gap-3 rounded-[18px] bg-plum/50 p-4">
