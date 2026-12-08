@@ -16,7 +16,7 @@ import CommunityEventCard from '../../components/CommunityEventCard'
 import TypePicker from '../../components/TypePicker'
 import ServiceCard from '../../components/ServiceCard'
 import { serviceText, useServices } from '../../sessions'
-import { categoriesIn, inCategory, matchEvents, nextOfEach, useCommunityEvents, useGoingCounts, type CommunityEvent } from '../../events'
+import { categoriesIn, inCategory, matchEvents, nextOfEach, crNow, overToday, useCommunityEvents, useGoingCounts, type CommunityEvent } from '../../events'
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 /** "6:30 pm" → minutes after midnight (unknown times sort last). */
@@ -66,8 +66,11 @@ export default function Discover() {
   const { events } = useCommunityEvents()
   const goingCounts = useGoingCounts(events.map((e) => e.id))
   // Most sought after: what's on today (or this week, if today is quiet), most "going" first
-  const today = isoDay(new Date()), weekEnd = isoDay(new Date(Date.now() + 6 * 86400000))
+  const now = crNow() // Nosara time
+  const today = now.date, weekEnd = isoDay(new Date(new Date(`${today}T12:00:00`).getTime() + 6 * 86400000))
+  // finished earlier today (single-day gatherings): skipped
   const on = (e: CommunityEvent, a: string, b: string) => !!e.start_date && e.start_date <= b && (e.end_date || e.start_date) >= a
+    && !(e.start_date === now.date && (e.end_date || e.start_date) === now.date && overToday(e, now.min, 90))
   const rank = (a: CommunityEvent, b: CommunityEvent) => (goingCounts[b.id] ?? 0) - (goingCounts[a.id] ?? 0)
     || (a.start_date ?? '').localeCompare(b.start_date ?? '') || minutes(a.start_time) - minutes(b.start_time)
   const todays = events.filter((e) => on(e, today, today)).sort(rank)

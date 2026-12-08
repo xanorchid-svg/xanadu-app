@@ -232,7 +232,28 @@ export function useMyGoing() {
   return state
 }
 
-const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const todayIso = () => crNow().date
+
+// "Now" is always Nosara time (Costa Rica, UTC−6, no daylight saving), wherever the member's phone is set.
+const CR_CLOCK = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Costa_Rica', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+/** Today's date and the minutes since midnight in Costa Rica. */
+export function crNow(d = new Date()): { date: string; min: number } {
+  const p = Object.fromEntries(CR_CLOCK.formatToParts(d).map((x) => [x.type, x.value]))
+  return { date: `${p.year}-${p.month}-${p.day}`, min: (Number(p.hour) % 24) * 60 + Number(p.minute) }
+}
+const clockMin = (t = '') => {
+  const m = t.trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/)
+  if (!m) return 24 * 60
+  let h = Number(m[1]) % 12; if (m[3] === 'pm') h += 12
+  return h * 60 + Number(m[2] ?? 0)
+}
+/** Finished already today (Costa Rica time)? End time, or start + a usual length (90 gatherings / 60 classes). No time: never. */
+export function overToday(x: { start_time?: string | null; end_time?: string | null }, nowMin: number, usual = 90): boolean {
+  const s = clockMin(x.start_time ?? '')
+  if (s >= 24 * 60) return false
+  const e = x.end_time ? clockMin(x.end_time) : s + usual
+  return (e >= 24 * 60 || e <= s ? 24 * 60 : e) <= nowMin
+}
 
 /** Approved community events that haven't ended. */
 /**

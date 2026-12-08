@@ -8,7 +8,7 @@ import CommunityEventCard from '../../components/CommunityEventCard'
 import FoundingInvite from '../../components/FoundingInvite'
 import { GuestBar, GuestInvite, MembersLink } from '../../components/Guest'
 import { useAuth } from '../../auth'
-import { CATEGORIES, DAY_PARTS, KIDS_TYPE, SCHOOLS, classesBetween, contactLink, kidsOnly, inCategory, partOfDay, safeLink, typesLabel, useCommunityEvents, useStudioClasses, type ClassSlot, type CommunityEvent } from '../../events'
+import { CATEGORIES, DAY_PARTS, KIDS_TYPE, SCHOOLS, classesBetween, contactLink, crNow, overToday, kidsOnly, inCategory, partOfDay, safeLink, typesLabel, useCommunityEvents, useStudioClasses, type ClassSlot, type CommunityEvent } from '../../events'
 import TypePicker from '../../components/TypePicker'
 import { specialBetween, specialOn, type SpecialDay } from '../../specialDays'
 import { useListings, type Listing } from '../../store'
@@ -76,7 +76,10 @@ const classSpot = (c: ClassSlot) => locate(c.venue ?? '', c.town ?? '')
  * "I'm looking for" takes several types at once: an event shows if it fits any of them.
  */
 export default function Calendar() {
-  const today = useMemo(() => iso(new Date()), [])
+  // Nosara's clock, refreshed every minute so finished classes and gatherings drop off today's list
+  const [clock, setClock] = useState(() => crNow())
+  useEffect(() => { const id = setInterval(() => setClock(crNow()), 60000); return () => clearInterval(id) }, [])
+  const today = clock.date
   const [params] = useSearchParams()
   const [from, setFrom] = useState(today)
   const [to, setTo] = useState(() => shift(today, 3))
@@ -150,13 +153,16 @@ export default function Calendar() {
     if (q === 'This month') return set(today, iso(new Date(t.getFullYear(), t.getMonth() + 1, 0, 12)))
   }
 
-  const on = dated.filter((e) => overlaps(e, from, to))
+  // finished earlier today (Costa Rica time): off the list. Several-day events stay until their last day.
+  const doneToday = (e: Item) => isCommunity(e) && e.start_date === today && (e.end_date || e.start_date) === today && overToday(e, clock.min, 90)
+  const on = dated.filter((e) => overlaps(e, from, to) && !doneToday(e))
   // studio classes on the chosen dates, at the chosen times, of the chosen types
   const classAll = cats.length
     ? classesBetween(studioClasses, from, to)
       .filter((c) => (c.tags ?? []).some((t) => cats.includes(t)))
       .filter((c) => !times.length || times.includes(partOfDay(c.start_time)))
       .filter((c) => { if (!radius) return true; const s = classSpot(c); return !!s && miles(origin, s) <= radius })
+      .filter((c) => c.date !== today || !overToday(c, clock.min, 60))
     : []
   const studioCounts = [...classAll.reduce((m, c) => m.set(c.studio, (m.get(c.studio) ?? 0) + 1), new Map<string, number>())]
     .sort((x, y) => y[1] - x[1])
