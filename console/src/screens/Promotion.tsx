@@ -41,7 +41,6 @@ Please share this with anyone you think would love Xanadu: a facilitator you lov
 I'd love to introduce you to *Xanadu*, a home for building your own idyllic paradise, aligned to you, here in Nosara ✨
 
 It starts with selected gatherings around town in one place: circles, dance, sound, retreats, family & kids, yoga and more.
-www.dreamxanadu.com/gatherings
 
 Sign up as a seeker, or apply as a facilitator or container, to find the gatherings and services aligned to you and get the most out of Xanadu:
 
@@ -53,7 +52,7 @@ Sign up as a seeker, or apply as a facilitator or container, to find the gatheri
 
 Xanadu is built on trust. Every facilitator and container is personally reviewed, and reviews are built by the community.
 
-You can join or apply right from that page, and message me with any questions. We grow together 🤍`,
+Check it out at www.dreamxanadu.com, and message me with any questions. We grow together 🤍`,
   },
 ]
 
