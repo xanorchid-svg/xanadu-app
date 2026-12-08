@@ -6,6 +6,7 @@ type Item = { to: string; label: string; icon: string; phone?: boolean }
 /** Icons are simple 24px line paths, drawn to match the app's fine-line look */
 export const NAV: Item[] = [
   { to: '/', label: 'Today', icon: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z', phone: true },
+  { to: '/traffic', label: 'Traffic', icon: 'M4 19h16M7 16v-5M12 16V6M17 16v-8' },
   { to: '/applications', label: 'Applications', icon: 'M9 4h6M8 4H6a1 1 0 00-1 1v15a1 1 0 001 1h12a1 1 0 001-1V5a1 1 0 00-1-1h-2M9 12l2 2 4-4', phone: true },
   { to: '/offerings', label: 'Offerings', icon: 'M4 7h16v13H4zM4 7l2-3h12l2 3M9 12h6' },
   { to: '/inbox', label: 'Inbox', icon: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', phone: true },

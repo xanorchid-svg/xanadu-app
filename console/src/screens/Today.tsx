@@ -90,6 +90,7 @@ export default function Today() {
               <Stat n={counts.approved_spaces} label="Approved spaces" />
               <Stat n={counts.live_offerings} label="Live offerings" />
             </Card>
+            <Link to="/traffic" className="mt-3 inline-block text-[13px] font-semibold text-gold-soft">See who’s visiting dreamxanadu.com →</Link>
           </section>
 
           <section aria-labelledby="signups" className="mb-10 grid gap-3 lg:grid-cols-[1.6fr_1fr]">

@@ -23,6 +23,7 @@ const Waitlist = lazy(() => import('./screens/Waitlist'))
 const CommunityEvents = lazy(() => import('./screens/CommunityEvents'))
 const Recommendations = lazy(() => import('./screens/Recommendations'))
 const Brand = lazy(() => import('./screens/Brand'))
+const Traffic = lazy(() => import('./screens/Traffic'))
 
 function Door() {
   const { state } = useGate()
@@ -35,6 +36,7 @@ function Door() {
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Today />} />
+        <Route path="traffic" element={<Traffic />} />
         <Route path="applications" element={<Applications />} />
         <Route path="offerings" element={<Offerings />} />
         <Route path="inbox" element={<Inbox />} />
