@@ -58,7 +58,11 @@ const QUICK_TYPES = [{ label: 'Yoga', type: 'Yoga' }, { label: 'Pilates', type: 
 const STUDIO_TAGGED = new Set(QUICK_TYPES.map((q) => q.type))
 /** Places that hold classes without a fixed timetable: a pin and how to book, shown once one of their types is picked. */
 const BY_REQUEST = [
-  { name: 'Olas Verdes', venue: 'Olas Verdes Hotel', town: 'Playa Guiones', types: ['Yoga'], contact: '+506 8460 1111', link: 'https://www.olasverdeshotel.com/experience/',
+  { name: 'Black Cat Pelada', venue: 'Black Cat Studio, Tribu Plaza', town: 'Playa Pelada', types: ['Pilates & mobility'], contact: 'info@bcspilates.com', label: 'reformer Pilates', link: 'https://www.bcspilates.com/pelada-book',
+    note: 'Reformer Pilates, 6 per class: Strength (3 levels), Jump and Deep Stretch. Open Mon–Fri 7:30 am–5:30 pm, Sat 8:30–11:30 am, Sun 8:30–10:30 am. Drop-in $50 visitors, $40 locals, $30 Ticos (+13% IVA).' },
+  { name: 'Black Cat Guiones', venue: 'Black Cat Studio Guiones', town: 'Playa Guiones', types: ['Pilates & mobility'], contact: 'info@bcspilates.com', label: 'reformer Pilates', link: 'https://www.bcspilates.com/guiones',
+    note: 'Reformer Pilates, 5 per class: Strength levels 1 and 2. Drop-in $50 visitors, $30 Ticos (+13% IVA). New clients start in Level 1.' },
+  { name: 'Olas Verdes', venue: 'Olas Verdes Hotel', town: 'Playa Guiones', types: ['Yoga'], contact: '+506 8460 1111', label: 'yoga by reservation', link: 'https://www.olasverdeshotel.com/experience/',
     note: 'Daily yoga on their deck by reservation. Message them at least 24 hours ahead (2 people minimum, 1 hour).' },
 ]
 const classSpot = (c: ClassSlot) => locate(c.venue ?? '', c.town ?? '')
@@ -217,7 +221,7 @@ export default function Calendar() {
     const list = atPin.get(p.key)!
     const cls = classPin.get(p.key) ?? []
     const req = requestPin.get(p.key)
-    if (req && !list.length && !cls.length) { p.title = `${req.name} · by reservation`; continue }
+    if (req && !list.length && !cls.length) { p.title = `${req.name} · ${req.label}`; continue }
     p.count = list.length + cls.length
     p.title = !cls.length ? (list.length === 1 ? list[0].title : `${list.length} · ${placeName(list[0], p.spot)}`)
       : `${cls[0].studio}${new Set(cls.map((c) => c.studio)).size > 1 ? ' & more' : ''} · ${cls.length} class${cls.length > 1 ? 'es' : ''}${list.length ? ` and ${list.length} more` : ''}`
@@ -246,8 +250,8 @@ export default function Calendar() {
         <div className="flex flex-col gap-2 rounded-[18px] border border-line-2 bg-surface px-4 py-3.5">
           <span className="text-[14px] leading-snug text-text">{pinnedRequest.note}</span>
           <span className="flex flex-wrap gap-3 text-[13px]">
-            {contactLink(pinnedRequest.contact) && <a href={contactLink(pinnedRequest.contact)!} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">Message {pinnedRequest.name}</a>}
-            <a href={pinnedRequest.link} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">Their website ↗</a>
+            {contactLink(pinnedRequest.contact) && <a href={contactLink(pinnedRequest.contact)!} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">{pinnedRequest.contact.includes('@') ? 'Email' : 'Message'} {pinnedRequest.name}</a>}
+            <a href={pinnedRequest.link} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">{pinnedRequest.name.startsWith('Black Cat') ? 'Book a class ↗' : 'Their website ↗'}</a>
           </span>
         </div>
       )}
