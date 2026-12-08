@@ -54,6 +54,7 @@ const VENUES: [RegExp, { lat: number; lng: number }][] = [
   [/\bjungle'?s edge\b/, { lat: 9.9392, lng: -85.6620 }], // Jungle's Edge dojo, 200 m south and 200 m west of Bodhi Tree (approximate)
   [/\bblack cat\b.*\bguiones\b|\bbcs:? (playa )?guiones\b/, { lat: 9.9464, lng: -85.6693 }], // Black Cat Studio Guiones, 200 m south of the Gilded Iguana (approximate)
   [/\bblack cat\b|\btribu plaza\b/, { lat: 9.9545, lng: -85.6682 }], // Black Cat Studio Pelada, Tribu Plaza at Cinco Esquinas (approximate)
+  [/\besh hotel\b|\bvitalis spa\b/, { lat: 9.9470, lng: -85.6525 }], // Esh Hotel & Spa, Las Huacas, 25 m north of the ICE tower (approximate)
   [/\bolas verdes\b/, { lat: 9.9381, lng: -85.6646 }], // Olas Verdes Hotel yoga deck, Section J, Guiones
   [/\bcasa pacifico\b/, { lat: 9.9378, lng: -85.6586 }],
   [/\bcasa de las estrellas\b/, { lat: 9.9049, lng: -85.6539 }],

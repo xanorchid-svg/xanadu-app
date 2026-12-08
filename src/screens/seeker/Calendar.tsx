@@ -58,6 +58,8 @@ const QUICK_TYPES = [{ label: 'Yoga', type: 'Yoga' }, { label: 'Pilates', type: 
 const STUDIO_TAGGED = new Set(QUICK_TYPES.map((q) => q.type))
 /** Places that hold classes without a fixed timetable: a pin and how to book, shown once one of their types is picked. */
 const BY_REQUEST = [
+  { name: 'Esh Hotel', venue: 'Esh Hotel & Spa', town: 'Playa Guiones', types: ['Yoga', 'Pilates & mobility', 'Breathwork', 'Martial arts'], contact: '+506 8722 5999', label: 'yoga, Pilates & more', link: 'https://eshhotel.com/wellness.html',
+    note: 'Adults-only hotel with daily yoga, Pilates, breathwork, weight training and Brazilian Jiu Jitsu, plus Vitalis Spa (massage, sauna, cold plunge). No public timetable: classes are mainly for guests, so message them to ask about joining as a visitor.' },
   { name: 'Black Cat Pelada', venue: 'Black Cat Studio, Tribu Plaza', town: 'Playa Pelada', types: ['Pilates & mobility'], contact: 'info@bcspilates.com', label: 'reformer Pilates', link: 'https://www.bcspilates.com/pelada-book',
     note: 'Reformer Pilates, 6 per class: Strength (3 levels), Jump and Deep Stretch. Open Mon–Fri 7:30 am–5:30 pm, Sat 8:30–11:30 am, Sun 8:30–10:30 am. Drop-in $50 visitors, $40 locals, $30 Ticos (+13% IVA).' },
   { name: 'Black Cat Guiones', venue: 'Black Cat Studio Guiones', town: 'Playa Guiones', types: ['Pilates & mobility'], contact: 'info@bcspilates.com', label: 'reformer Pilates', link: 'https://www.bcspilates.com/guiones',
