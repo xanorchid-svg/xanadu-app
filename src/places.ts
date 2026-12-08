@@ -51,6 +51,8 @@ const VENUES: [RegExp, { lat: number; lng: number }][] = [
   [/\bwild ?child\b/, { lat: 9.9829, lng: -85.6585 }], // Wild Child Playgarden & Wildschooling
   [/\bnosara retreat center\b/, { lat: 9.9867, lng: -85.6666 }],
   [/\bbodhi tree\b/, { lat: 9.9409, lng: -85.6603 }],
+  [/\bjungle'?s edge\b/, { lat: 9.9392, lng: -85.6620 }], // Jungle's Edge dojo, 200 m south and 200 m west of Bodhi Tree (approximate)
+  [/\bolas verdes\b/, { lat: 9.9381, lng: -85.6646 }], // Olas Verdes Hotel yoga deck, Section J, Guiones
   [/\bcasa pacifico\b/, { lat: 9.9378, lng: -85.6586 }],
   [/\bcasa de las estrellas\b/, { lat: 9.9049, lng: -85.6539 }],
   [/\bnalu\b/, { lat: 9.9471, lng: -85.6665 }],

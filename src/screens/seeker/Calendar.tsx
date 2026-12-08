@@ -56,6 +56,11 @@ const spotKey = (s: Spot) => `${s.lat.toFixed(4)},${s.lng.toFixed(4)}`
 /** Yoga and Pilates sit at the front of "I'm looking for": one tap shows the studios' classes for the chosen dates. */
 const QUICK_TYPES = [{ label: 'Yoga', type: 'Yoga' }, { label: 'Pilates', type: 'Pilates & mobility' }]
 const STUDIO_TAGGED = new Set(QUICK_TYPES.map((q) => q.type))
+/** Places that hold classes without a fixed timetable: a pin and how to book, shown once one of their types is picked. */
+const BY_REQUEST = [
+  { name: 'Olas Verdes', venue: 'Olas Verdes Hotel', town: 'Playa Guiones', types: ['Yoga'], contact: '+506 8460 1111', link: 'https://www.olasverdeshotel.com/experience/',
+    note: 'Daily yoga on their deck by reservation. Message them at least 24 hours ahead (2 people minimum, 1 hour).' },
+]
 const classSpot = (c: ClassSlot) => locate(c.venue ?? '', c.town ?? '')
 
 /**
@@ -199,9 +204,20 @@ export default function Calendar() {
     if (!atPin.has(k)) { atPin.set(k, []); pins.push({ key: k, spot: s, count: 0, title: '' }) }
     classPin.set(k, [...(classPin.get(k) ?? []), c])
   }
+  const requestPin = new Map<string, (typeof BY_REQUEST)[number]>()
+  for (const b of BY_REQUEST) {
+    if (!b.types.some((t) => cats.includes(t))) continue
+    const s = locate(b.venue, b.town)
+    if (!s || (radius && miles(origin, s) > radius)) continue
+    const k = spotKey(s)
+    if (!atPin.has(k)) { atPin.set(k, []); pins.push({ key: k, spot: s, count: 0, title: '' }) }
+    requestPin.set(k, b)
+  }
   for (const p of pins) {
     const list = atPin.get(p.key)!
     const cls = classPin.get(p.key) ?? []
+    const req = requestPin.get(p.key)
+    if (req && !list.length && !cls.length) { p.title = `${req.name} · by reservation`; continue }
     p.count = list.length + cls.length
     p.title = !cls.length ? (list.length === 1 ? list[0].title : `${list.length} · ${placeName(list[0], p.spot)}`)
       : `${cls[0].studio}${new Set(cls.map((c) => c.studio)).size > 1 ? ' & more' : ''} · ${cls.length} class${cls.length > 1 ? 'es' : ''}${list.length ? ` and ${list.length} more` : ''}`
@@ -209,22 +225,32 @@ export default function Calendar() {
   const offMap = on.filter((e) => !spots.get(e.id)).length
   const pinned = pin ? atPin.get(pin) ?? [] : []
   const pinnedClasses = pin ? classPin.get(pin) ?? [] : []
+  const pinnedRequest = pin ? requestPin.get(pin) : undefined
   const pinnedSpot = pin ? pins.find((p) => p.key === pin)?.spot : undefined
   const mapProps = {
     pins, picked: pin, onPick: setPin, origin: radius || origin.key === 'me' ? origin : null, radius,
     onLocate: loc.supported ? nearMe : undefined, locating: loc.state === 'asking',
   }
   // what's at the picked pin: a swipeable strip right under the map, so you never lose the map
-  const placeStrip = pinnedSpot && (pinned.length > 0 || pinnedClasses.length > 0) ? (
+  const placeStrip = pinnedSpot && (pinned.length > 0 || pinnedClasses.length > 0 || pinnedRequest) ? (
     <section className="flex flex-col gap-2">
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col">
-          <span className="truncate font-display text-[19px] leading-tight text-ink">{pinned.length ? placeName(pinned[0], pinnedSpot) : [...new Set(pinnedClasses.map((c) => c.studio))].join(' & ')}</span>
+          <span className="truncate font-display text-[19px] leading-tight text-ink">{pinned.length ? placeName(pinned[0], pinnedSpot) : pinnedClasses.length ? [...new Set(pinnedClasses.map((c) => c.studio))].join(' & ') : pinnedRequest?.name}</span>
           <span className="truncate text-[12px] text-subtle">{[pinnedSpot.exact ? pinnedSpot.label : `Around ${pinnedSpot.label}`, `${fmtMiles(miles(origin, pinnedSpot))} from ${fromLabel}`, `${pinned.length + pinnedClasses.length} on`].join(' · ')}</span>
         </div>
         <a href={`https://www.google.com/maps/dir/?api=1&destination=${pinnedSpot.lat},${pinnedSpot.lng}`} target="_blank" rel="noreferrer"
           className="flex min-h-9 flex-none items-center rounded-full border border-line-2 px-3 text-[12px] text-text no-underline">Directions</a>
       </div>
+      {pinnedRequest && (
+        <div className="flex flex-col gap-2 rounded-[18px] border border-line-2 bg-surface px-4 py-3.5">
+          <span className="text-[14px] leading-snug text-text">{pinnedRequest.note}</span>
+          <span className="flex flex-wrap gap-3 text-[13px]">
+            {contactLink(pinnedRequest.contact) && <a href={contactLink(pinnedRequest.contact)!} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">Message {pinnedRequest.name}</a>}
+            <a href={pinnedRequest.link} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">Their website ↗</a>
+          </span>
+        </div>
+      )}
       {pinnedClasses.length > 0 && <ClassList list={pinnedClasses} showDate={from !== to} />}
       {pinned.length > 0 && <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
         {pinned.map((e) => {
