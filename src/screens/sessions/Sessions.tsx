@@ -71,7 +71,7 @@ export default function Sessions() {
                   <span className="text-[13px] text-subtle">{c.blurb}</span>
                 </div>
               ))}
-              <p className="m-0 text-[13px] leading-relaxed text-subtle">Founding practitioners are joining Xanadu now. Their sessions will show up here.</p>
+              <p className="m-0 text-[13px] leading-relaxed text-subtle">Practitioners are joining Xanadu now. Their sessions will show up here.</p>
             </div>
           ) : (
             <EmptyState title={q ? `No sessions match "${query.trim()}" yet` : `No ${(kind || cat).toLowerCase()} sessions yet`}

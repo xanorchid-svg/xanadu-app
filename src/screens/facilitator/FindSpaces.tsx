@@ -59,7 +59,7 @@ export default function FindSpaces() {
             </EmptyState>
           ) : (
             <EmptyState icon={<IconPin size={36} />} title="Spaces are joining now">
-              We're welcoming our founding retreat spaces. When they go live, you'll find them here.
+              We're welcoming our first retreat spaces. When they go live, you'll find them here.
             </EmptyState>
           )}
 

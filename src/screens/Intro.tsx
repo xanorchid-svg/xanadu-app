@@ -15,8 +15,8 @@ const ROLES: { role: Role; sub: string }[] = [
 
 const JOIN: Record<Role, { lead: string; label: string }> = {
   Seeker: { lead: 'New to Xanadu?', label: 'Create a free account' },
-  Container: { lead: 'Have a retreat space?', label: 'Apply as a founding Container' },
-  Facilitator: { lead: 'Guide or teacher?', label: 'Apply as a founding Facilitator' },
+  Container: { lead: 'Have a retreat space?', label: 'Apply as a Container' },
+  Facilitator: { lead: 'Guide or teacher?', label: 'Apply as a Facilitator' },
 }
 
 const INTRO_MS = 2700 // logo zooms out on ivory

@@ -257,7 +257,7 @@ function ContainerWelcome({ update = false }: { update?: boolean }) {
             ? <UpdateTitle note={note} />
             : adding
             ? <Title sub="Your space gets its own personal review. Your Container side opens once you’re verified; everything else on your account stays as it is.">Add your space</Title>
-            : <Title sub="Founding Containers join free. Every space is personally reviewed before it joins; while we review, you’ll explore Xanadu as a Seeker.">Welcome, Container</Title>}
+            : <Title sub="Containers join free. Every space is personally reviewed before it joins; while we review, you’ll explore Xanadu as a Seeker.">Welcome, Container</Title>}
           <ImportCard<SpaceImport> kind="space" onFilled={(f) => setSpace((s) => mergeSpace(s, f))} onPhotos={(u) => setSpace((s) => ({ ...s, photos: [...s.photos, ...u] }))} />
           <TextField label="Space name" value={space.name} onChange={(v) => set('name', v)} />
           <LocationFields value={space} onChange={(v) => setSpace((s) => ({ ...s, ...v }))} />
@@ -384,7 +384,7 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
             ? <UpdateTitle note={note} />
             : adding
             ? <Title sub="Your Facilitator profile gets its own personal review. Your Facilitator side opens once you’re verified; everything else on your account stays as it is.">Guide as a Facilitator</Title>
-            : <Title sub="Founding Facilitators join free. Every guide is personally reviewed before joining; while we review, you’ll explore Xanadu as a Seeker.">Welcome, Facilitator</Title>}
+            : <Title sub="Facilitators join free. Every guide is personally reviewed before joining; while we review, you’ll explore Xanadu as a Seeker.">Welcome, Facilitator</Title>}
           <AvatarPicker photo={photo} onChange={setPhoto} />
           <TextField label="Your name" value={name} onChange={setName} autoComplete="name" />
           <TextField label="Where you're based" value={town} onChange={setTown} placeholder="e.g. Ubud, Bali" />

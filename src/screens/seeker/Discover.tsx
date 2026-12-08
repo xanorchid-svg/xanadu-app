@@ -237,7 +237,7 @@ export default function Discover() {
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-0.5">
               <H2>{volunteering ? 'Spaces that welcome volunteers' : 'Retreat spaces'}</H2>
-              <span className="text-xs text-subtle">{volunteering ? 'Give your time, receive a place to stay, meals and practice' : 'Founding spaces welcomed by Xanadu'}</span>
+              <span className="text-xs text-subtle">{volunteering ? 'Give your time, receive a place to stay, meals and practice' : 'Spaces personally welcomed by Xanadu'}</span>
             </div>
             <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1">{places.map((s) => <SpaceRow key={s.id} s={s} />)}</div>
           </section>

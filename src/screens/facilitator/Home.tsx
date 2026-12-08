@@ -35,7 +35,7 @@ export default function FacilitatorHome() {
           <div className="flex flex-col gap-1">
             <span className="text-xs text-subtle">Welcome</span>
             <h1 className="m-0 font-display text-[32px] font-medium text-ink">{me.name.trim() || '[Your name]'}</h1>
-            <div className="mt-1"><Badge>Founding Facilitator</Badge></div>
+            <div className="mt-1"><Badge>Verified Facilitator</Badge></div>
           </div>
           <div className="flex flex-none items-center gap-2"><Bell />
           <Link to="/facilitator/profile" aria-label="Your profile" className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full ring-rainbow text-xl text-subtle no-underline">{me.photo ? <img decoding="async" src={me.photo} alt="" className="h-full w-full object-cover" /> : '+'}</Link></div>

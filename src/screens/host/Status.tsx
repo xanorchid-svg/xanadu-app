@@ -86,7 +86,7 @@ export default function Status() {
 
   let kicker: string, title: ReactNode, lede: string, body: ReactNode, actions: ReactNode
   if (state.status === 'approved') {
-    kicker = `Founding ${label}`; title = <>You’re <Glow>verified</Glow> ✦</>
+    kicker = `Xanadu ${label}`; title = <>You’re <Glow>verified</Glow> ✦</>
     lede = 'You’ve been personally reviewed and welcomed into Xanadu.'
     body = null
     actions = <button type="button" className={primary} onClick={async () => { setBusy(true); await supabase.rpc('switch_role', { p_role: role }); await refreshProfile(); navigate(HOME[role], { replace: true }) }}>{role === 'container' ? 'Enter your space' : 'Open your Facilitator side'}</button>

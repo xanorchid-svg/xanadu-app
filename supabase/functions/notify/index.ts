@@ -34,7 +34,7 @@ function composeNotification(n: Notification): Email {
     const container = n.link.startsWith('/container')
     return {
       subject: n.title,
-      preheader: container ? 'Your space is part of the network. Here are your first steps.' : 'You’re a founding Facilitator. Here are your first steps.',
+      preheader: container ? 'Your space is part of the network. Here are your first steps.' : 'You’re a Xanadu Facilitator. Here are your first steps.',
       heading: 'Welcome to Xanadu ✦',
       // the team's welcome message (from the console template) already names the first steps
       paragraphs: [
@@ -76,7 +76,7 @@ function compose(kind: string, name: string, space: string): Email | null {
         heading: hi(name),
         paragraphs: [
           'Thank you for joining the Xanadu waitlist. Your place is held.',
-          'Right now we are gathering our founding circle of spaces and guides. We’ll notify you once we’re ready for you.',
+          'Right now we are gathering our first spaces and guides. We’ll notify you once we’re ready for you.',
           'Thank you for joining the Xanadu dream.',
         ],
         button: { label: 'Visit Xanadu', url: 'https://dreamxanadu.com' },
@@ -88,7 +88,7 @@ function compose(kind: string, name: string, space: string): Email | null {
         preheader: `We’ll notify you once we review ${space ? `${space}’s` : 'your'} application.`,
         heading: hi(name),
         paragraphs: [
-          `Thank you for applying to join Xanadu as a founding Container. We’ve received ${space ? `${space}’s` : 'your'} application.`,
+          `Thank you for applying to join Xanadu as a Container. We’ve received ${space ? `${space}’s` : 'your'} application.`,
           'Every space on Xanadu is personally reviewed before it joins. We’ll notify you once we review your application.',
           'Thank you for joining the Xanadu dream.',
         ],
@@ -101,7 +101,7 @@ function compose(kind: string, name: string, space: string): Email | null {
         preheader: 'We’ll notify you once we review your application.',
         heading: hi(name),
         paragraphs: [
-          'Thank you for applying to join Xanadu as a founding Facilitator. We’ve received your application.',
+          'Thank you for applying to join Xanadu as a Facilitator. We’ve received your application.',
           'Every guide on Xanadu is personally reviewed before joining. We’ll notify you once we review your application.',
           'Thank you for joining the Xanadu dream.',
         ],
@@ -198,7 +198,7 @@ async function invite(admin: SupabaseClient, id: string) {
     preheader: `${first(name) || name} is holding ${off?.title ? `“${off.title}”` : 'an experience'} with you and thought you belong on Xanadu.`,
     heading: `${first(name) || name} thinks ${venue || 'your space'} belongs on Xanadu`,
     paragraphs: [
-      `${name} is a Facilitator on Xanadu${off?.title ? ` and is holding “${off.title}” at ${venue || 'your space'}` : ''}. They’d love for you to join as a founding Container.`,
+      `${name} is a Facilitator on Xanadu${off?.title ? ` and is holding “${off.title}” at ${venue || 'your space'}` : ''}. They’d love for you to join as a Container.`,
       'Xanadu is a network of retreat spaces, guides and seekers. Spaces share their place and their offerings, from a single class to a season or community living, and Seekers who are aligned with them find them first.',
       'Every space is personally reviewed before it joins. Because you were referred by one of our Facilitators, we’ll know where you came from when you apply. It takes about ten minutes.',
     ],

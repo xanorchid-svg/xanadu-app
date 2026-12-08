@@ -119,7 +119,7 @@ export default function SpaceProfile() {
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="m-0 font-display text-[32px] font-medium text-ink">{space.name.trim() || '[Your space name]'}</h1>
-            <span className="ring-iri rounded-full px-2 py-1 text-xs text-gold-pale">Founding member</span>
+            <span className="ring-iri rounded-full px-2 py-1 text-xs text-gold-pale">Verified ✦</span>
           </div>
           <span className="text-sm text-muted">{`Retreat space · ${placeLabel(space) || '[Town, country]'}`}</span>
           <span className="flex flex-wrap gap-x-3 text-[13px]">

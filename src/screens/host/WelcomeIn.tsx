@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase'
 type Step = { title: string; sub: string; to: string }
 const WELCOME: Record<'container' | 'facilitator', { kicker: string; lede: string; steps: Step[]; cta: string; ctaTo: string }> = {
   container: {
-    kicker: 'Founding Container',
+    kicker: 'Xanadu Container',
     lede: 'You’ve been personally reviewed and welcomed into Xanadu. Your space is now part of the network, and Seekers aligned with it will start finding you.',
     steps: [
       { title: 'Post your first offering', sub: 'A class, a weekend, a season. It goes live once we’ve looked it over.', to: '/container/new' },
@@ -18,7 +18,7 @@ const WELCOME: Record<'container' | 'facilitator', { kicker: string; lede: strin
     ctaTo: '/container',
   },
   facilitator: {
-    kicker: 'Founding Facilitator',
+    kicker: 'Xanadu Facilitator',
     lede: 'You’ve been personally reviewed and welcomed into Xanadu. Spaces around the world can now find you, and you can find them.',
     steps: [
       { title: 'Find your space', sub: 'Explore verified retreat spaces and write to the ones that fit your work.', to: '/facilitator/spaces' },
