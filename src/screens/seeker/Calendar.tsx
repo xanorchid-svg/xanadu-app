@@ -8,12 +8,12 @@ import CommunityEventCard from '../../components/CommunityEventCard'
 import FoundingInvite from '../../components/FoundingInvite'
 import { GuestBar, GuestInvite, MembersLink } from '../../components/Guest'
 import { useAuth } from '../../auth'
-import { CATEGORIES, KIDS_TYPE, SCHOOLS, kidsOnly, inCategory, typesLabel, useCommunityEvents, type CommunityEvent } from '../../events'
+import { CATEGORIES, DAY_PARTS, KIDS_TYPE, SCHOOLS, classesBetween, contactLink, kidsOnly, inCategory, partOfDay, safeLink, typesLabel, useCommunityEvents, useStudioClasses, type ClassSlot, type CommunityEvent } from '../../events'
 import TypePicker from '../../components/TypePicker'
 import { specialBetween, specialOn, type SpecialDay } from '../../specialDays'
 import { useListings, type Listing } from '../../store'
 import type { Pin } from '../../components/EventMap'
-import { fmtMiles, miles, NOSARA_CENTER, ORIGINS, spotOf, useMyLocation, type Origin, type Spot } from '../../places'
+import { fmtMiles, locate, miles, NOSARA_CENTER, ORIGINS, spotOf, useMyLocation, type Origin, type Spot } from '../../places'
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const at = (s: string) => new Date(s + 'T12:00:00')
@@ -53,6 +53,10 @@ type Mode = 'One day' | 'Date range'
 const EventMap = lazy(() => import('../../components/EventMap'))
 const RADII = [1, 3, 5, 10, 25] as const
 const spotKey = (s: Spot) => `${s.lat.toFixed(4)},${s.lng.toFixed(4)}`
+/** Yoga and Pilates sit at the front of "I'm looking for": one tap shows the studios' classes for the chosen dates. */
+const QUICK_TYPES = [{ label: 'Yoga', type: 'Yoga' }, { label: 'Pilates', type: 'Pilates & mobility' }]
+const STUDIO_TAGGED = new Set(QUICK_TYPES.map((q) => q.type))
+const classSpot = (c: ClassSlot) => locate(c.venue ?? '', c.town ?? '')
 
 /**
  * What's on, as a list by day. Opens on today and the next three days.
@@ -67,6 +71,8 @@ export default function Calendar() {
   const [to, setTo] = useState(() => shift(today, 3))
   const [quick, setQuick] = useState<Quick>('Coming up')
   const [cats, setCats] = useState<string[]>(() => (params.get('type') ?? '').split(',').filter((t) => CATEGORIES.some((c) => c.label === t)))
+  const [times, setTimes] = useState<string[]>([])
+  const [studio, setStudio] = useState<string | null>(null)
   const [place, setPlace] = useState('Everywhere')
   const [picking, setPicking] = useState(false)
   const [radius, setRadius] = useState<number | null>(null)
@@ -87,6 +93,8 @@ export default function Calendar() {
   const { events } = useCommunityEvents({ kids: true })
   const { session } = useAuth()
   const guest = !session
+  // the studios' weekly timetables join in once a type is picked (Yoga, Pilates…), never in the everyday feed
+  const studioClasses = useStudioClasses(cats.length > 0)
 
   const countries = Array.from(new Set(listings.map((e) => e.space?.country.trim()).filter(Boolean) as string[])).sort()
   const all: Item[] = [
@@ -94,7 +102,9 @@ export default function Calendar() {
     // kids' programs show only once Kids & family is picked
     ...events.filter((e) => e.start_date && (!kidsOnly(e) || cats.includes(KIDS_TYPE))),
   ].sort((a, b) => (a.start_date ?? '').localeCompare(b.start_date ?? '') || minutes(timeOf(a)) - minutes(timeOf(b)))
-  const typed = cats.length ? all.filter((e) => cats.some((c) => inCategory(e, c))) : all
+  const typedAll = cats.length ? all.filter((e) => cats.some((c) => inCategory(e, c))) : all
+  // a time of day keeps only what has a start time in that part of the day
+  const typed = times.length ? typedAll.filter((e) => times.includes(partOfDay(timeOf(e)))) : typedAll
   // where each is held, and how far that is from the chosen spot
   const origin: Origin = (fromKey === 'me' && loc.me) || ORIGINS.find((o) => o.key === fromKey) || ORIGINS[0]
   const spots = useMemo(() => new Map(all.map((e) => [e.id, spotOf(e)] as const)), [all.map((e) => e.id).join()]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -109,6 +119,7 @@ export default function Calendar() {
   const fromLabel = origin.key === 'me' ? 'you' : origin.label
   const askCard = !loc.me && !loc.skipped && loc.supported && loc.state !== 'denied'
   const has = (label: string) => all.some((e) => inCategory(e, label)) || events.some((e) => kidsOnly(e) && inCategory(e, label))
+    || STUDIO_TAGGED.has(label) || studioClasses.some((c) => (c.tags ?? []).includes(label))
 
   /** Quick periods: one tap for the common questions ("what's on this weekend?"). */
   const choose = (q: Quick) => {
@@ -129,6 +140,18 @@ export default function Calendar() {
   }
 
   const on = dated.filter((e) => overlaps(e, from, to))
+  // studio classes on the chosen dates, at the chosen times, of the chosen types
+  const classAll = cats.length
+    ? classesBetween(studioClasses, from, to)
+      .filter((c) => (c.tags ?? []).some((t) => cats.includes(t)))
+      .filter((c) => !times.length || times.includes(partOfDay(c.start_time)))
+      .filter((c) => { if (!radius) return true; const s = classSpot(c); return !!s && miles(origin, s) <= radius })
+    : []
+  const studioCounts = [...classAll.reduce((m, c) => m.set(c.studio, (m.get(c.studio) ?? 0) + 1), new Map<string, number>())]
+    .sort((x, y) => y[1] - x[1])
+  const classesOn = studio ? classAll.filter((c) => c.studio === studio) : classAll
+  const classDays = new Map<string, ClassSlot[]>()
+  for (const c of classesOn) classDays.set(c.date, [...(classDays.get(c.date) ?? []), c])
   // after the chosen dates: what's next, so a quiet day never ends in a dead end
   const next = on.length < 4 ? dated.filter((e) => e.start_date! > to).slice(0, 5) : []
   const period = from === to
@@ -141,7 +164,7 @@ export default function Calendar() {
     const d = e.start_date! < from ? from : e.start_date!
     byDay.set(d, [...(byDay.get(d) ?? []), e])
   }
-  const days = [...byDay.keys()].sort()
+  const days = [...new Set([...byDay.keys(), ...classDays.keys()])].sort()
   const specials = specialBetween(from, to)
   const dayLabel = (d: string) => (d === today ? `Today · ${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}`
     : d === shift(today, 1) ? `Tomorrow · ${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}`
@@ -168,30 +191,42 @@ export default function Calendar() {
     if (!atPin.has(k)) { atPin.set(k, []); pins.push({ key: k, spot: s, count: 0, title: '' }) }
     atPin.get(k)!.push(e)
   }
+  const classPin = new Map<string, ClassSlot[]>()
+  for (const c of classesOn) {
+    const s = classSpot(c)
+    if (!s) continue
+    const k = spotKey(s)
+    if (!atPin.has(k)) { atPin.set(k, []); pins.push({ key: k, spot: s, count: 0, title: '' }) }
+    classPin.set(k, [...(classPin.get(k) ?? []), c])
+  }
   for (const p of pins) {
     const list = atPin.get(p.key)!
-    p.count = list.length
-    p.title = list.length === 1 ? list[0].title : `${list.length} · ${placeName(list[0], p.spot)}`
+    const cls = classPin.get(p.key) ?? []
+    p.count = list.length + cls.length
+    p.title = !cls.length ? (list.length === 1 ? list[0].title : `${list.length} · ${placeName(list[0], p.spot)}`)
+      : `${cls[0].studio}${new Set(cls.map((c) => c.studio)).size > 1 ? ' & more' : ''} · ${cls.length} class${cls.length > 1 ? 'es' : ''}${list.length ? ` and ${list.length} more` : ''}`
   }
   const offMap = on.filter((e) => !spots.get(e.id)).length
   const pinned = pin ? atPin.get(pin) ?? [] : []
+  const pinnedClasses = pin ? classPin.get(pin) ?? [] : []
   const pinnedSpot = pin ? pins.find((p) => p.key === pin)?.spot : undefined
   const mapProps = {
     pins, picked: pin, onPick: setPin, origin: radius || origin.key === 'me' ? origin : null, radius,
     onLocate: loc.supported ? nearMe : undefined, locating: loc.state === 'asking',
   }
   // what's at the picked pin: a swipeable strip right under the map, so you never lose the map
-  const placeStrip = pinnedSpot && pinned.length > 0 ? (
+  const placeStrip = pinnedSpot && (pinned.length > 0 || pinnedClasses.length > 0) ? (
     <section className="flex flex-col gap-2">
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col">
-          <span className="truncate font-display text-[19px] leading-tight text-ink">{placeName(pinned[0], pinnedSpot)}</span>
-          <span className="truncate text-[12px] text-subtle">{[pinnedSpot.exact ? pinnedSpot.label : `Around ${pinnedSpot.label}`, `${fmtMiles(miles(origin, pinnedSpot))} from ${fromLabel}`, `${pinned.length} on`].join(' · ')}</span>
+          <span className="truncate font-display text-[19px] leading-tight text-ink">{pinned.length ? placeName(pinned[0], pinnedSpot) : [...new Set(pinnedClasses.map((c) => c.studio))].join(' & ')}</span>
+          <span className="truncate text-[12px] text-subtle">{[pinnedSpot.exact ? pinnedSpot.label : `Around ${pinnedSpot.label}`, `${fmtMiles(miles(origin, pinnedSpot))} from ${fromLabel}`, `${pinned.length + pinnedClasses.length} on`].join(' · ')}</span>
         </div>
         <a href={`https://www.google.com/maps/dir/?api=1&destination=${pinnedSpot.lat},${pinnedSpot.lng}`} target="_blank" rel="noreferrer"
           className="flex min-h-9 flex-none items-center rounded-full border border-line-2 px-3 text-[12px] text-text no-underline">Directions</a>
       </div>
-      <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
+      {pinnedClasses.length > 0 && <ClassList list={pinnedClasses} showDate={from !== to} />}
+      {pinned.length > 0 && <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
         {pinned.map((e) => {
           return (
             <div key={e.id} className="snap-start">
@@ -200,7 +235,7 @@ export default function Calendar() {
             </div>
           )
         })}
-      </div>
+      </div>}
     </section>
   ) : null
 
@@ -219,13 +254,21 @@ export default function Calendar() {
             <span className="text-xs tracking-[0.14em] text-subtle uppercase">I’m looking for</span>
             <span className="text-[12px] text-faint">{cats.length ? typesLabel(cats) : 'Pick as many as you like'}</span>
           </div>
-          <TypePicker value={cats} onChange={setCats} has={has} />
+          <TypePicker value={cats} onChange={(v) => { setCats(v); setStudio(null) }} has={has} quick={QUICK_TYPES} />
         </div>
 
         <div className="flex flex-col gap-2">
           <span className="text-xs tracking-[0.14em] text-subtle uppercase">When</span>
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5" role="group" aria-label="Choose a period">
             {QUICK.map((q) => <Chip key={q} solid on={quick === q} onClick={() => choose(q)}>{q}</Chip>)}
+          </div>
+          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5" role="group" aria-label="Time of day">
+            <Chip on={!times.length} onClick={() => setTimes([])}>Any time</Chip>
+            {DAY_PARTS.map((t) => (
+              <Chip key={t.label} on={times.includes(t.label)} onClick={() => setTimes((cur) => cur.includes(t.label) ? cur.filter((x) => x !== t.label) : [...cur, t.label])}>
+                {t.label}<span className="ml-1 opacity-60">{t.hint}</span>
+              </Chip>
+            ))}
           </div>
         </div>
 
@@ -272,7 +315,7 @@ export default function Calendar() {
         <div className="flex items-center justify-between gap-3 rounded-[18px] bg-surface px-4 py-3">
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-display text-[20px] leading-tight text-ink">{period}</span>
-            <span className="text-[12px] text-subtle">{loading ? 'Finding what’s on…' : `${on.length} on${cats.length ? ` · ${typesLabel(cats)}` : ''}`}</span>
+            <span className="text-[12px] text-subtle">{loading ? 'Finding what’s on…' : `${on.length + classesOn.length} on${cats.length ? ` · ${typesLabel(cats)}` : ''}${times.length ? ` · ${times.join(', ').toLowerCase()}` : ''}`}</span>
           </div>
           <button type="button" onClick={() => setPicking((p) => !p)} aria-expanded={picking}
             className={`flex min-h-10 flex-none items-center gap-1.5 rounded-full border px-3.5 text-[13px] ${picking ? 'border-gold bg-gold/15 text-gold-pale' : 'border-line-2 text-text'}`}>
@@ -283,6 +326,17 @@ export default function Calendar() {
         <Segmented options={['List', 'Map'] as const} value={view} onChange={(v) => { setView(v); setPin(null) }} label="Show as a list or on a map" />
 
         {cats.includes(KIDS_TYPE) && <Schooling />}
+
+        {/* the studios with classes in these dates: tap one to see only its timetable (and its pin on the map) */}
+        {studioCounts.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <span className="text-xs tracking-[0.14em] text-subtle uppercase">Studios with classes</span>
+            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5" role="group" aria-label="Studios">
+              <Chip solid on={!studio} onClick={() => setStudio(null)}>{`All studios · ${classAll.length}`}</Chip>
+              {studioCounts.map(([name, n]) => <Chip key={name} solid on={studio === name} onClick={() => { setStudio(studio === name ? null : name); setPin(null) }}>{`${name} · ${n}`}</Chip>)}
+            </div>
+          </div>
+        )}
 
         {/* special days in these dates: moons, eclipses, solstices, holidays. Tap one to see that day */}
         {specials.length > 0 && (
@@ -314,7 +368,7 @@ export default function Calendar() {
             )}
             {placeStrip}
             <span className="text-[12px] text-faint">
-              {pins.length ? `${on.length - offMap} on at ${pins.length} ${pins.length === 1 ? 'place' : 'places'}. Tap a pin to see what’s there; pinch to zoom, or Expand to explore.` : 'Nothing on the map for these dates. Try a longer period or another type.'}
+              {pins.length ? `${on.length + classesOn.length - offMap} on at ${pins.length} ${pins.length === 1 ? 'place' : 'places'}. Tap a pin to see what’s there; pinch to zoom, or Expand to explore.` : 'Nothing on the map for these dates. Try a longer period or another type.'}
               {offMap > 0 && ` ${offMap} more ${offMap === 1 ? 'has' : 'have'} no location yet.`}
               {' '}Dashed pins show the area; the host shares the exact spot.
             </span>
@@ -326,7 +380,7 @@ export default function Calendar() {
             <div className="flex items-center justify-between gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-display text-[20px] leading-tight text-ink">{period}</span>
-                <span className="text-[12px] text-subtle">{`${on.length - offMap} on at ${pins.length} ${pins.length === 1 ? 'place' : 'places'}`}</span>
+                <span className="text-[12px] text-subtle">{`${on.length + classesOn.length - offMap} on at ${pins.length} ${pins.length === 1 ? 'place' : 'places'}`}</span>
               </div>
               <button type="button" onClick={() => setBig(false)} className="flex min-h-10 flex-none items-center rounded-full border border-line-2 px-4 text-[13px] text-text">Done</button>
             </div>
@@ -349,16 +403,17 @@ export default function Calendar() {
                   <span className="text-xs tracking-[0.14em] text-subtle uppercase">{dayLabel(d)}</span>
                   {specialOn(d).map((x) => <span key={x.label} className={`rounded-full border px-2 py-0.5 text-[11px] ${tagCls(x)}`}>{`${x.icon} ${x.label}`}</span>)}
                 </div>
-                {byDay.get(d)!.map((e) => (e.start_date! < from
+                {(byDay.get(d) ?? []).map((e) => (e.start_date! < from
                   ? <div key={e.id} className="flex flex-col gap-1"><span className="pl-1 text-[12px] text-gold-soft">{`Already started · runs until ${fmt(e.end_date || e.start_date!, { month: 'short', day: 'numeric' })}`}</span>{card(e)}</div>
                   : card(e)))}
+                {classDays.has(d) && <ClassList list={classDays.get(d)!} title={byDay.has(d) ? 'Studio classes' : ''} />}
               </section>
             ))}
           </div>
         ) : (
           <EmptyState icon={<IconCalendar size={36} />} title={cats.length ? `No ${typesLabel(cats).toLowerCase()} on these dates` : radius ? `Nothing within ${radius} mi on these dates` : 'Nothing on these dates'}
             action={<button type="button" onClick={() => setPicking(true)} className="flex min-h-11 items-center text-sm font-semibold text-gold-soft">Pick other dates</button>}>
-            {all.length ? 'Try a longer period, another type, or see what’s coming up next below.' : 'When spaces and Facilitators publish classes, circles and retreats, they’ll show up here by day. Seen a poster for something nearby? Share it.'}
+            {times.length ? 'Try another time of day, a longer period or another type.' : all.length ? 'Try a longer period, another type, or see what’s coming up next below.' : 'When spaces and Facilitators publish classes, circles and retreats, they’ll show up here by day. Seen a poster for something nearby? Share it.'}
           </EmptyState>
         )}
 
@@ -495,5 +550,51 @@ function Schooling() {
         ))}
       </div>
     </section>
+  )
+}
+
+/** A day's studio classes by time: tap one for price, where, and how to reach the studio. */
+function ClassList({ list, title = '', showDate = false }: { list: ClassSlot[]; title?: string; showDate?: boolean }) {
+  const [open, setOpen] = useState<string | null>(null)
+  return (
+    <div className="flex flex-col gap-1.5">
+      {title && <span className="pl-1 text-[12px] text-gold-soft">{`${title} · ${list.length}`}</span>}
+      <ul className="flex flex-col divide-y divide-line-2 overflow-hidden rounded-[18px] border border-line-2 bg-surface">
+        {list.map((c) => {
+          const k = c.id + c.date
+          const isOpen = open === k
+          const contact = c.contact ? contactLink(c.contact) : null
+          const site = c.link ? safeLink(c.link) : null
+          return (
+            <li key={k}>
+              <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : k)}
+                className="flex w-full items-start gap-3 px-4 py-3 text-left">
+                <span className="w-[74px] flex-none text-[13px] font-semibold text-gold-pale">
+                  {showDate && <span className="block text-[11px] font-normal text-subtle">{fmt(c.date, { weekday: 'short', day: 'numeric' })}</span>}
+                  {c.start_time || 'Time TBC'}
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-[15px] leading-snug text-ink">{c.title}</span>
+                  <span className="truncate text-[12px] text-subtle">{[c.studio + (c.room && c.studio === 'Bodhi Tree' ? ` · ${c.room}` : ''), c.teacher].filter(Boolean).join(' · ')}</span>
+                </span>
+              </button>
+              {isOpen && (
+                <div className="flex flex-col gap-1.5 px-4 pb-3.5 pl-[102px] text-[13px] text-text">
+                  {c.end_time && <span><b className="text-subtle">Until</b> {c.end_time}</span>}
+                  <span><b className="text-subtle">Price</b> {c.price_note || 'Ask the studio'}</span>
+                  <span><b className="text-subtle">Where</b> {[c.venue, c.town].filter(Boolean).join(', ')}</span>
+                  {c.notes && <span className="text-subtle">{c.notes}</span>}
+                  <span className="flex flex-wrap gap-3 pt-0.5">
+                    {contact && <a href={contact} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">Message the studio</a>}
+                    {site && <a href={site} target="_blank" rel="noreferrer" className="font-semibold text-gold-soft">Their schedule ↗</a>}
+                  </span>
+                  <span className="text-[11px] text-faint">{`From ${c.studio}’s own schedule${c.checked_on ? `, checked ${fmt(c.checked_on, { month: 'short', day: 'numeric' })}` : ''}. Times can change: check with the studio.`}</span>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }

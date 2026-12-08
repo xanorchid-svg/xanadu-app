@@ -458,3 +458,68 @@ export function alignedTypes(prefs: string[]): string[] {
   for (const p of prefs) if (!labels.has(p)) categoriesIn(p).forEach((l) => out.add(l))
   return CATEGORIES.map((c) => c.label).filter((l) => out.has(l))
 }
+
+/* ---------- Studio classes (the studios' own timetables, as on the website) ---------- */
+
+export type StudioClass = {
+  id: string; studio: string; title: string; weekday: number | null; class_date: string | null
+  start_time: string; end_time: string; teacher: string; room: string; price_note: string
+  venue: string; town: string; contact: string; link: string; tags: string[] | null; notes: string; checked_on: string
+}
+/** A class on one date. */
+export type ClassSlot = StudioClass & { date: string }
+
+const CLASS_COLS = 'id,studio,title,weekday,class_date,start_time,end_time,teacher,room,price_note,venue,town,contact,link,tags,notes,checked_on'
+
+/** Every active class slot (weekly ones and dated ones). Loaded only when `on`, so the everyday Calendar stays light. */
+export function useStudioClasses(on = true) {
+  const [classes, setClasses] = useState<StudioClass[]>([])
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => {
+    if (!on || loaded) return
+    let live = true
+    supabase.from('studio_classes').select(CLASS_COLS).eq('active', true).limit(1000)
+      .then(({ data }) => { if (live) { setClasses((data as StudioClass[]) ?? []); setLoaded(true) } })
+    return () => { live = false }
+  }, [on, loaded])
+  return classes
+}
+
+/** "6:30 pm" → minutes after midnight (unknown times sort last). */
+export const clockMinutes = (t = '') => {
+  const m = t.trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/)
+  if (!m) return 24 * 60
+  let h = Number(m[1]) % 12; if (m[3] === 'pm') h += 12
+  return h * 60 + Number(m[2] ?? 0)
+}
+
+/** The classes on each date from a to b (at most 31 days), weekly slots placed on their weekdays. */
+export function classesBetween(classes: StudioClass[], a: string, b: string): ClassSlot[] {
+  const out: ClassSlot[] = []
+  const step = (s: string) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+  let d = a
+  for (let i = 0; i < 31 && d <= b; i++, d = step(d)) {
+    const wd = (new Date(d + 'T12:00:00').getDay() + 6) % 7 // Monday = 0
+    // a studio with dated classes that day uses those; its weekly slots fill days it hasn't dated
+    const dated = new Set(classes.filter((c) => c.class_date === d).map((c) => c.studio))
+    for (const c of classes) {
+      if (c.class_date === d || (c.class_date == null && c.weekday === wd && !dated.has(c.studio))) out.push({ ...c, date: d })
+    }
+  }
+  return out.sort((x, y) => x.date.localeCompare(y.date) || clockMinutes(x.start_time) - clockMinutes(y.start_time))
+}
+
+/** The parts of the day: morning (before 11), midday (11–2), afternoon (2–5), evening (5 on). */
+export const DAY_PARTS = [
+  { label: 'Morning', hint: 'Before 11 am' },
+  { label: 'Midday', hint: '11 am – 2 pm' },
+  { label: 'Afternoon', hint: '2 – 5 pm' },
+  { label: 'Evening', hint: 'From 5 pm' },
+] as const
+export function partOfDay(time = ''): string {
+  const m = clockMinutes(time)
+  if (m >= 24 * 60) return ''
+  return m < 11 * 60 ? 'Morning' : m < 14 * 60 ? 'Midday' : m < 17 * 60 ? 'Afternoon' : 'Evening'
+}
+/** Picking any of these shows the studios' timetables too. */
+export const STUDIO_TYPES = ['Yoga', 'Pilates & mobility']
