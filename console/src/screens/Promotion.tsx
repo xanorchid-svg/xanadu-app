@@ -41,7 +41,7 @@ Please share this with anyone you think would love Xanadu: a facilitator you lov
 I'd love to introduce you to *Xanadu*, a home for building your own idyllic paradise, aligned to you, here in Nosara ✨
 
 It starts with selected gatherings around town in one place: circles, dance, sound, retreats, family & kids, yoga and more.
-dreamxanadu.com/gatherings
+www.dreamxanadu.com/gatherings
 
 Sign up as a seeker, or apply as a facilitator or container, to find the gatherings and services aligned to you and get the most out of Xanadu:
 
