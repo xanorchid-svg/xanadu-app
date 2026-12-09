@@ -28,15 +28,15 @@ export default function EventClaim({ eventId, title }: { eventId: string; title:
 
   return (
     <>
-      <div className="flex flex-col gap-2 rounded-xl ring-rainbow px-3.5 py-3 text-[13px] leading-normal text-subtle">
-        <p className="m-0"><span className="text-text">Shared from the community.</span> Not verified by Xanadu: check the details with the organizer before you go.</p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-4 text-[12.5px] leading-normal text-subtle">
         {sent.length ? (
           <p className="m-0 text-iri-teal">{sent.includes('remove') ? 'We have your request to remove it.' : 'We have your claim. The team will be in touch.'}</p>
         ) : (
-          <div className="flex flex-col gap-1.5">
-            <button type="button" onClick={() => setOpen('claim')} className="min-h-11 rounded-xl bg-iri text-[14px] font-semibold text-navy">This is my event</button>
-            <button type="button" onClick={() => setOpen('remove')} className="min-h-9 self-center text-[12.5px] text-subtle underline underline-offset-2">Ask us to remove it</button>
-          </div>
+          <>
+            <span>Is this your gathering?</span>
+            <button type="button" onClick={() => setOpen('claim')} className="min-h-8 rounded-full bg-iri px-3.5 text-[12.5px] font-semibold text-navy">This is my event</button>
+            <button type="button" onClick={() => setOpen('remove')} className="min-h-8 text-[12px] text-faint underline underline-offset-2">Ask us to remove it</button>
+          </>
         )}
       </div>
       {open && !session && <JoinSheet title={open === 'claim' ? 'This is my event' : 'Want it taken down?'} body={open === 'claim' ? 'Sign in or join free to claim it. Events are claimed by verified Facilitators and Containers, so you’ll apply in a few minutes and we link it to you once you’re approved.' : 'Sign in or join free and ask us to remove it. The team will take it down.'} onClose={() => setOpen(null)} />}
