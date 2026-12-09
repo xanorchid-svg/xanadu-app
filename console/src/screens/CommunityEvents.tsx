@@ -42,7 +42,7 @@ export default function CommunityEvents() {
 
   async function decide(e: Ev, decision: 'approve' | 'decline' | 'pending', message = '') {
     const { error } = await supabase.rpc('team_review_community_event', { p_event: e.id, p_decision: decision, p_message: message })
-    if (error) { toast.show('That didn’t work. Please try again.'); return }
+    if (error) { toast.show(error.message.includes('flyer or image') ? 'Add a flyer or image first. Open the event to add one.' : 'That didn’t work. Please try again.'); return }
     const status = decision === 'approve' ? 'live' : decision === 'decline' ? 'declined' : 'pending'
     list.setData((d) => d?.map((x) => (x.id === e.id ? { ...x, status } : x)) ?? null)
     toast.show(decision === 'approve' ? 'On the calendar. We’ve thanked them.' : decision === 'decline' ? 'Not added' : 'Back to review')
@@ -80,7 +80,9 @@ export default function CommunityEvents() {
                 {e.status === 'pending' && (
                   <div className="hidden gap-2 sm:flex">
                     <Button variant="quiet" className="h-9" onClick={() => decide(e, 'decline')}>Not this one</Button>
-                    <Button className="h-9" onClick={() => decide(e, 'approve')}>Add to calendar</Button>
+                    {e.photo_url
+                      ? <Button className="h-9" onClick={() => decide(e, 'approve')}>Add to calendar</Button>
+                      : <Button variant="quiet" className="h-9" onClick={() => setOpen(e)}>Add an image</Button>}
                   </div>
                 )}
               </li>
@@ -95,12 +97,16 @@ export default function CommunityEvents() {
           sub={<>{when(open)}{open.aligned === false && <span className="text-gold-pale">The reader thought this may not fit</span>}</>}
           footer={
             <div className="flex flex-wrap gap-2 pb-1">
-              {open.status !== 'live' && <Button className="flex-1" onClick={() => decide(open, 'approve')}>Add to calendar</Button>}
+              {open.status !== 'live' && <Button className="flex-1" disabled={!open.photo_url} onClick={() => decide(open, 'approve')}>Add to calendar</Button>}
               {open.status !== 'declined' && <Button variant="quiet" onClick={() => decide(open, 'decline')}>{open.status === 'live' ? 'Take it off the calendar' : 'Not this one'}</Button>}
               {open.status !== 'pending' && <Button variant="quiet" onClick={() => decide(open, 'pending')}>Back to review</Button>}
             </div>
           }>
           {open.photo_url && <img src={open.photo_url} alt="Poster" className="mb-4 max-h-[420px] w-full rounded-xl object-contain" />}
+          <EventImage e={open} onSaved={(url) => {
+            list.setData((d) => d?.map((x) => (x.id === open.id ? { ...x, photo_url: url } : x)) ?? null)
+            setOpen({ ...open, photo_url: url }); toast.show('Image added')
+          }} />
           <Answers rows={[
             ['When', when(open)],
             ['Where', [open.venue, open.town].filter(Boolean).join(', ')],
@@ -225,5 +231,37 @@ function ClaimsList({ q, toast, onRemoved }: { q: ReturnType<typeof useTeamQuery
         })}
       </ul>
     </Card>
+  )
+}
+
+/** Every event needs a flyer or a real photo before it goes live (Xan, Dec 8). Upload one here: it goes into the team member's own photos folder. */
+function EventImage({ e, onSaved }: { e: Ev; onSaved: (url: string) => void }) {
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const pick = async (f?: File) => {
+    if (!f) return
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { setErr('Choose a JPG, PNG or WebP image.'); return }
+    if (f.size > 5_000_000) { setErr('That image is over 5 MB. Try a smaller one.'); return }
+    setBusy(true); setErr('')
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setBusy(false); setErr('Please sign in again.'); return }
+    const ext = f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg'
+    const path = `${user.id}/event-${e.id.slice(0, 8)}-${Date.now()}.${ext}`
+    const up = await supabase.storage.from('photos').upload(path, f, { contentType: f.type, upsert: false })
+    if (up.error) { setBusy(false); setErr('The image didn’t upload. Please try again.'); return }
+    const url = supabase.storage.from('photos').getPublicUrl(path).data.publicUrl
+    const { error } = await supabase.rpc('team_set_event_image', { p_event: e.id, p_url: url })
+    setBusy(false)
+    if (error) setErr('That didn’t save. Please try again.'); else onSaved(url)
+  }
+  return (
+    <div className={`mb-4 flex flex-col gap-2 rounded-xl p-4 ring-1 ${e.photo_url ? 'ring-line' : 'bg-surface/60 ring-gold-pale/40'}`}>
+      {!e.photo_url && <p className="text-[13px] font-semibold text-text">This event needs a flyer or image before it goes live.</p>}
+      <label className="inline-flex h-9 cursor-pointer items-center self-start rounded-full bg-surface px-4 text-[13px] font-semibold text-text ring-1 ring-line">
+        {busy ? 'Uploading…' : e.photo_url ? 'Change image' : 'Add an image'}
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(ev) => { pick(ev.target.files?.[0]); ev.target.value = '' }} />
+      </label>
+      {err && <p className="text-[13px] text-rose">{err}</p>}
+    </div>
   )
 }

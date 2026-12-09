@@ -67,6 +67,8 @@ export default function NewOffering() {
   }
 
   const submit = async () => {
+    // every event needs a flyer or photo before it goes live (Xan, Dec 8); a space's own photo counts
+    if (!cover && !heldAt?.photos?.[0]) { setError('Add a flyer or photo so people can see your event.'); return }
     setBusy(true)
     let coverUrl = ''
     try { [coverUrl = ''] = cover ? await uploadPhotos(session!.user.id, [cover]) : [] } catch { setBusy(false); setError('We couldn’t upload the cover photo. Please try again.'); return }
