@@ -101,6 +101,8 @@ export default function EventPage() {
           ))}
         </dl>
 
+        {e.description && <p className="m-0 text-[15px] leading-relaxed whitespace-pre-line text-muted">{e.description}</p>}
+
         <PlaceMap spot={locate(e.venue, e.town)} name={e.venue} />
 
         {MESSAGE_HOST_ON && session && hostId && hostId !== session.user.id && (
@@ -115,8 +117,6 @@ export default function EventPage() {
         )}
 
         {e.status === 'live' && (session ? <EventGoing e={e} /> : <GuestGoing eventId={e.id} over={!!e.start_date && (e.end_date || e.start_date) < new Date().toISOString().slice(0, 10)} />)}
-
-        {e.description && <p className="m-0 text-[15px] leading-relaxed whitespace-pre-line text-muted">{e.description}</p>}
 
         {/* claiming sits at the bottom, small (Xan, Dec 9, 2026) */}
         {claimable ? <EventClaim eventId={e.id} title={e.title} /> : !mine && <FoundingInvite variant="line" />}
