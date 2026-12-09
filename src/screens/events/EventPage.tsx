@@ -59,6 +59,7 @@ export default function EventPage() {
   const rows: [string, string][] = [
     ['With', e.host ?? ''],
     ['When', whenLabel(e)],
+    ['Repeats', e.repeat_label ?? ''],
     ['Where', [e.venue, e.town].filter(Boolean).join(', ')],
     ['Price', e.price_note],
     ['To book or ask', e.contact],

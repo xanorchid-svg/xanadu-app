@@ -6,6 +6,8 @@ import { call } from '../../components/Import'
 import { useAuth } from '../../auth'
 import { photoFromFile, uploadPhotos } from '../../store'
 import { EMPTY_EVENT, EVENT_TAGS, shareEvent, useMySharedEvents, whenLabel, type EventDraft } from '../../events'
+import RepeatPicker, { NO_REPEAT, repeatArgs, type Repeat } from '../../components/RepeatPicker'
+import { supabase } from '../../lib/supabase'
 
 type Read = { fields: Partial<EventDraft> & { aligned?: boolean }; notes: string }
 const STATUS: Record<string, [string, string]> = {
@@ -67,25 +69,31 @@ export default function ShareEvent() {
     setNote(data.notes ? `Check the details below. ${data.notes}` : 'Check the details below, then share it.')
   }
 
+  const [repeat, setRepeat] = useState<Repeat>(NO_REPEAT)
   const submit = async () => {
     setError('')
     if (!d.title.trim()) { setError('Please add the name of the event.'); return }
     if (!d.start_date) { setError('Please add the date.'); return }
     if (!d.venue.trim() && !d.town.trim()) { setError('Please add where it is.'); return }
+    if (repeat.ends === 'date' && repeat.freq && !repeat.ends_on) { setError('Please add the last date, or choose “Keeps going”.'); return }
     setBusy(true)
     let photo = ''
     try { if (poster) [photo] = await uploadPhotos(session!.user.id, [poster]) } catch { setBusy(false); setError('We couldn’t upload the poster. Please try again.'); return }
-    const { error: err } = await shareEvent(session!.user.id, {
+    const { id, error: err } = await shareEvent(session!.user.id, {
       ...d, title: d.title.trim(), description: d.description.trim(), venue: d.venue.trim(), town: d.town.trim(),
       price_note: d.price_note.trim(), contact: d.contact.trim(), link: d.link.trim(), photo_url: photo, aligned,
       end_date: d.end_date && d.start_date && d.end_date >= d.start_date ? d.end_date : null,
     })
+    if (!err && id && repeatArgs(repeat)) {
+      const { error: rErr } = await supabase.rpc('create_event_series', { p_event: id, ...repeatArgs(repeat) })
+      if (rErr) { setBusy(false); setError(`Your event was sent, but the repeat couldn’t be saved: ${rErr.message}`); reload(); return }
+    }
     setBusy(false)
     if (err) { setError(err); return }
     setSent(true); reload()
   }
 
-  const again = () => { setPoster(''); setText(''); setD(EMPTY_EVENT); setForm(false); setNote(''); setAligned(null); setSent(false); setError('') }
+  const again = () => { setRepeat(NO_REPEAT); setPoster(''); setText(''); setD(EMPTY_EVENT); setForm(false); setNote(''); setAligned(null); setSent(false); setError('') }
   const close = () => (window.history.length > 1 ? navigate(-1) : navigate('/calendar'))
   const h1 = 'm-0 font-display text-[32px] leading-[1.05] font-medium text-ink'
 
@@ -143,6 +151,7 @@ export default function ShareEvent() {
                   <Field label="Date"><input type="date" value={d.start_date ?? ''} onChange={(e) => set('start_date', e.target.value || null)} className={`${inputCls} px-3 text-sm [color-scheme:dark]`} /></Field>
                   <Field label="Ends (optional)"><input type="date" value={d.end_date ?? ''} min={d.start_date ?? undefined} onChange={(e) => set('end_date', e.target.value || null)} className={`${inputCls} px-3 text-sm [color-scheme:dark]`} /></Field>
                 </div>
+                <RepeatPicker value={repeat} onChange={setRepeat} start={d.start_date} />
                 <div className="grid grid-cols-2 gap-2.5">
                   <Field label="Starts"><input value={d.start_time} onChange={(e) => set('start_time', e.target.value)} placeholder="6:30 pm" className={inputCls} /></Field>
                   <Field label="Ends"><input value={d.end_time} onChange={(e) => set('end_time', e.target.value)} placeholder="8:00 pm" className={inputCls} /></Field>

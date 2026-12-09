@@ -8,6 +8,7 @@ type Ev = {
   id: string; title: string; description: string; start_date: string | null; end_date: string | null
   start_time: string; end_time: string; venue: string; town: string; price_note: string; contact: string; link: string
   tags: string[]; photo_url: string; aligned: boolean | null; status: 'pending' | 'live' | 'declined'
+  series_id?: string | null; repeat_label?: string
   space_id: string | null; facilitator_id: string | null
   created_at: string; submitted_by_name: string | null; submitted_by_email: string | null
 }
@@ -37,7 +38,10 @@ export default function CommunityEvents() {
   }, [list.data, claims.data])
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase()
+    // a repeating gathering shows once (its next date), with how many dates it has (Xan, Dec 9, 2026)
+    const seen = new Set<string>()
     return (list.data ?? []).filter((e) => e.status === tab && (!s || [e.title, e.venue, e.town, e.submitted_by_name, ...e.tags].some((v) => v?.toLowerCase().includes(s))))
+      .filter((e) => !e.series_id || (seen.has(e.series_id) ? false : (seen.add(e.series_id), true)))
   }, [list.data, tab, q])
 
   async function decide(e: Ev, decision: 'approve' | 'decline' | 'pending', message = '') {
@@ -71,6 +75,7 @@ export default function CommunityEvents() {
                     <p className="truncate text-[15px] font-semibold text-text">{e.title}</p>
                     <p className="truncate text-[12.5px] text-faint">{when(e)} · {[e.venue, e.town].filter(Boolean).join(', ') || 'No place'}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
+                      {e.series_id && <span className="rounded-full bg-iri/15 px-2 py-0.5 text-[11px] font-semibold text-text ring-1 ring-line-2">{`${e.repeat_label || 'Repeats'} · ${(list.data ?? []).filter((x) => x.series_id === e.series_id && x.status === e.status).length} dates${e.status === 'pending' ? ' · approving approves all' : ''}`}</span>}
                       {e.aligned === false && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold-pale">Reader: may not fit</span>}
                       {e.tags.slice(0, 3).map((t) => <span key={t} className="rounded-full bg-surface px-2 py-0.5 text-[11px] text-subtle ring-1 ring-line">{t}</span>)}
                       <span className="text-[11.5px] text-faint">Shared by {e.submitted_by_name || 'a member'} · {day(e.created_at)}</span>
