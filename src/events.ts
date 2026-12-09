@@ -18,6 +18,8 @@ export type CommunityEvent = {
   space_id?: string | null; facilitator_id?: string | null
   /** who leads it: the Facilitator's or space's name, and any handle (searchable) */
   host?: string
+  /** repeating gatherings: the series and how it repeats ("Every Tuesday") */
+  series_id?: string | null; repeat_label?: string
 }
 export type EventDraft = Omit<CommunityEvent, 'id' | 'submitted_by' | 'status' | 'created_at'>
 export const EMPTY_EVENT: EventDraft = {
