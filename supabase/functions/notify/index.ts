@@ -44,7 +44,7 @@ function composeNotification(n: Notification, full?: string): Email {
           : 'You’ve been personally reviewed and welcomed into Xanadu. Find your space, complete your profile, and find your people in Community.']),
         `Your ${container ? 'Container' : 'Facilitator'} side of Xanadu is open now.`,
       ],
-      button: { label: container ? 'Enter your space' : 'Find your space', url },
+      button: { label: 'Sign in to Xanadu →', url }, // most open it signed out (they applied on dreamxanadu.com); signing in lands them on their page
       signoff: 'We’re so glad you’re here. Questions? Just reply to this email.',
     }
   }
