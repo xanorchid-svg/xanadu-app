@@ -67,7 +67,7 @@ export default function EventPage() {
 
       <div className="flex flex-col gap-5 px-5 pt-[22px] pb-8">
         <div className="flex flex-col gap-2">
-          <span className="text-xs tracking-[0.06em] text-iri-teal">{['Community event', ...e.tags.slice(0, 2)].join(' · ')}</span>
+          <span className="text-xs tracking-[0.06em] text-iri-teal">{['Gathering', ...e.tags.slice(0, 2)].join(' · ')}</span>
           <h1 className="m-0 font-display text-[34px] leading-[1.05] font-medium text-ink">{e.title}</h1>
         </div>
 
@@ -75,7 +75,7 @@ export default function EventPage() {
         <div className="rounded-xl ring-rainbow px-3.5 py-3 text-[13px] leading-normal text-subtle">
           {mine && e.status !== 'live'
             ? e.status === 'pending' ? 'You shared this. It’s with the Xanadu team and not on the calendar yet.' : 'You shared this. The team didn’t add it to the calendar.'
-            : e.facilitator_id || e.space_id ? '✦ Hosted by a Xanadu-verified member.' : 'Shared by a member of the community. Not verified by Xanadu: check the details with the organizer before you go.'}
+            : e.facilitator_id || e.space_id ? '✦ Hosted by a Xanadu-verified member.' : 'Not verified by Xanadu: check the details with the organizer before you go.'}
         </div>)}
 
         <dl className="m-0 flex flex-col gap-3">

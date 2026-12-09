@@ -204,7 +204,7 @@ export default function Discover() {
             <div className="flex items-end justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <H2>{`${eventsShown.length} ${eventsShown.length === 1 ? 'event' : 'events'} coming up`}</H2>
-                <span className="text-xs text-subtle">Community events · not verified</span>
+                <span className="text-xs text-subtle">Gatherings · not verified</span>
               </div>
               <Link to={!picked.length ? '/calendar' : `/calendar?type=${encodeURIComponent(picked.join(','))}`} className="flex min-h-9 flex-none items-center text-[13px] no-underline">By date ›</Link>
             </div>
@@ -223,7 +223,7 @@ export default function Discover() {
             <div className="flex items-end justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <H2>{soughtToday ? 'Most sought after today' : 'Most sought after this week'}</H2>
-                <span className="text-xs text-subtle">What the community is going to · community events, not verified</span>
+                <span className="text-xs text-subtle">What people are going to · not verified</span>
               </div>
               <Link to="/calendar" className="flex min-h-9 flex-none items-center text-[13px] no-underline">Calendar ›</Link>
             </div>
@@ -260,7 +260,7 @@ export default function Discover() {
         {!filtering && (
           <section className="flex flex-col gap-3">
             <div className="flex items-end justify-between gap-3">
-              <div className="flex flex-col gap-0.5"><H2>Happening nearby</H2><span className="text-xs text-subtle">Community events shared by members · not verified</span></div>
+              <div className="flex flex-col gap-0.5"><H2>Happening nearby</H2><span className="text-xs text-subtle">Gatherings · not verified</span></div>
               <Link to="/events/new" className="flex min-h-9 flex-none items-center text-[13px] no-underline">+ Share</Link>
             </div>
             {events.length > 0
