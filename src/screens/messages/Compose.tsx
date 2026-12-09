@@ -4,6 +4,7 @@ import { BackButton, Screen } from '../../components/ui'
 import { Loading, useAuth } from '../../auth'
 import { supabase } from '../../lib/supabase'
 import { roleName, startThread, useThreads } from '../../threads'
+import { NEW_MESSAGE_ON } from './Messages'
 import { Avatar } from '../community/Community'
 
 type Who = { name: string; photo: string; role: string; about: string }
@@ -44,7 +45,7 @@ export default function Compose() {
     return () => { live = false }
   }, [to, spaceId, offeringId])
 
-  if (!to) return <NewMessage />
+  if (!to) return NEW_MESSAGE_ON ? <NewMessage /> : <Navigate to="/messages" replace />
   if (to === session?.user.id) return <Navigate to="/messages" replace />
   if (loading || who === undefined) return <Loading label="Opening…" />
 
