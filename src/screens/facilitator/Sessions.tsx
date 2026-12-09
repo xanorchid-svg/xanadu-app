@@ -4,6 +4,7 @@ import { BackButton, Chip, EmptyState, FacilitatorTabs, H1, H2, Page, Screen, Sw
 import { EditFooter, PhotoGallery, TextArea, TextField } from '../../components/edit'
 import { Loading, useAuth } from '../../auth'
 import { uploadPhotos } from '../../store'
+import { ImportCard, type SessionImport } from '../../components/Import'
 import { deleteService, EMPTY_SERVICE, saveService, SERVICE_CATEGORIES, useMyServices, WHERE_OPTIONS, type ServiceDraft } from '../../sessions'
 
 /** /facilitator/sessions: the one-on-one sessions you offer, and who's interested in each. */
@@ -81,6 +82,23 @@ export function EditSession() {
   const cat = SERVICE_CATEGORIES.find((c) => c.label === d.category)
   const toggle = (k: 'kinds' | 'where_options', v: string) => set(k, d[k].includes(v) ? d[k].filter((x) => x !== v) : [...d[k], v])
 
+  // "Fill this in for me": what the flyer or website says fills the form; anything already typed is kept when the flyer is silent
+  const fillFrom = (f: SessionImport) => setD((x) => {
+    if (!x) return x
+    const t = (v: string | undefined, old: string) => (v && v.trim() ? v.trim() : old)
+    const c = SERVICE_CATEGORIES.find((k) => k.label === f.category)
+    const kinds = c ? (f.kinds ?? []).filter((k) => c.kinds.includes(k)) : []
+    const where = (f.where_options ?? []).filter((w) => (WHERE_OPTIONS as readonly string[]).includes(w))
+    return {
+      ...x,
+      category: c ? c.label : x.category,
+      kinds: c ? (c.label === x.category ? [...new Set([...x.kinds, ...kinds])] : kinds) : x.kinds,
+      title: t(f.title, x.title), description: t(f.description, x.description), duration: t(f.duration, x.duration),
+      price_note: t(f.price_note, x.price_note), town: t(f.town, x.town), contact: t(f.contact, x.contact), link: t(f.link, x.link),
+      where_options: [...new Set([...x.where_options, ...where])],
+    }
+  })
+
   const save = async () => {
     if (!session) return
     if (!d.category) { setError('Choose what kind of session this is.'); return }
@@ -106,6 +124,7 @@ export function EditSession() {
     <Screen footer={<EditFooter onCancel={() => navigate(-1)} onSave={save} error={error} busy={busy} />}>
       <div className="flex flex-col gap-5 px-5 pt-safe pb-8">
         <h1 className="m-0 font-display text-[32px] font-medium text-ink">{id ? 'Edit session' : 'Add a session'}</h1>
+        {!id && <ImportCard<SessionImport> kind="session" onFilled={fillFrom} onFlyer={(p) => set('photo_url', p)} />}
 
         <div className="flex flex-col gap-2">
           <H2 className="text-[18px]">What kind of session?</H2>

@@ -128,7 +128,7 @@ export default function NewOffering() {
         {step === 1 && (
           <>
             <h1 className={h1}>What are you offering?</h1>
-            <ImportCard<OfferingImport> kind="offering" onFilled={fillFrom} />
+            <ImportCard<OfferingImport> kind="offering" onFilled={fillFrom} onFlyer={setCover} />
             <div className="flex flex-col gap-2">
               <span className="text-[13px] text-muted">Format</span>
               <div className="grid grid-cols-3 gap-2">{FORMATS.map((f) => <button key={f} type="button" aria-pressed={format === f} onClick={() => setFormat(f)} className={box(format === f)}>{formatLabel(f)}</button>)}</div>

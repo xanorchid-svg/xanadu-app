@@ -19,6 +19,11 @@ export type OfferingImport = {
   included?: Partial<Record<'stay' | 'meals' | 'schedule' | 'outings' | 'transport', boolean>>
   volunteer_exchange?: boolean; volunteer_details?: string
 }
+/** A one-on-one session (src/sessions.ts) read from a flyer or website. */
+export type SessionImport = {
+  category?: string; kinds?: string[]; title?: string; description?: string; duration?: string; price_note?: string
+  where_options?: string[]; town?: string; contact?: string; link?: string
+}
 type Result<F> = { fields: F; photos: string[]; notes: string }
 
 /** Turns a chosen flyer photo into a small JPEG for the AI to read (keeps uploads quick on phones). */
@@ -48,11 +53,13 @@ export async function call<T>(body: object): Promise<{ data?: T; error?: string 
   return { error: msg || "We couldn't read that just now. Please try again, or fill this in by hand." }
 }
 
-export function ImportCard<F extends SpaceImport | OfferingImport>({ kind, onFilled, onPhotos }: {
-  kind: 'space' | 'offering'
+export function ImportCard<F extends SpaceImport | OfferingImport | SessionImport>({ kind, onFilled, onPhotos, onFlyer }: {
+  kind: 'space' | 'offering' | 'session'
   onFilled: (fields: F) => void
   /** spaces only: photos from the website the member chose to add */
   onPhotos?: (urls: string[]) => void
+  /** events and sessions: offers to use the flyer they uploaded as the photo (a data: URL, uploaded when they save) */
+  onFlyer?: (dataUrl: string) => void
 }) {
   const [open, setOpen] = useState(false)
   const [url, setUrl] = useState('')
@@ -62,10 +69,13 @@ export function ImportCard<F extends SpaceImport | OfferingImport>({ kind, onFil
   const [picked, setPicked] = useState<string[]>([])
   const [own, setOwn] = useState(false)
   const [added, setAdded] = useState(0)
+  const [flyer, setFlyer] = useState('')
+  const [flyerUsed, setFlyerUsed] = useState(false)
   const file = useRef<HTMLInputElement>(null)
 
   const read = async (input: { url?: string; image?: { data: string; media_type: string } }) => {
-    setBusy('read'); setError(''); setDone(null); setAdded(0)
+    setBusy('read'); setError(''); setDone(null); setAdded(0); setFlyerUsed(false)
+    setFlyer(input.image ? `data:image/jpeg;base64,${input.image.data}` : '')
     const { data, error: err } = await call<Result<F>>({ kind, ...input })
     setBusy('')
     if (err || !data) { setError(err ?? 'Please try again.'); return }
@@ -88,7 +98,7 @@ export function ImportCard<F extends SpaceImport | OfferingImport>({ kind, onFil
     setAdded(data.photos.length)
   }
 
-  const what = kind === 'space' ? 'your space' : 'your event'
+  const what = kind === 'space' ? 'your space' : kind === 'session' ? 'your session' : 'your event'
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="ring-iri flex min-h-[64px] items-center gap-3 rounded-2xl bg-plum/50 px-4 py-3 text-left">
@@ -113,13 +123,13 @@ export function ImportCard<F extends SpaceImport | OfferingImport>({ kind, onFil
       </div>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (url.trim()) read({ url: url.trim() }) }}>
         <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoCapitalize="off" autoCorrect="off" aria-label="Your website"
-          placeholder={kind === 'space' ? 'yourspace.com' : 'Link to the event page'} className={`${inputCls} min-w-0 flex-1`} />
+          placeholder={kind === 'space' ? 'yourspace.com' : kind === 'session' ? 'Your website or booking page' : 'Link to the event page'} className={`${inputCls} min-w-0 flex-1`} />
         <button type="submit" disabled={!!busy || !url.trim()} className="min-h-12 flex-none rounded-xl bg-iri px-4 text-[14px] font-semibold text-navy disabled:opacity-60">
           {busy === 'read' ? 'Reading…' : 'Read it'}
         </button>
       </form>
       <button type="button" disabled={!!busy} onClick={() => file.current?.click()} className="min-h-11 rounded-xl ring-rainbow text-[14px] text-gold-pale">
-        {kind === 'space' ? 'Or upload a flyer or screenshot' : 'Or upload the flyer'}
+        {kind === 'offering' ? 'Or upload the flyer' : 'Or upload a flyer or screenshot'}
       </button>
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { fromFlyer(e.target.files?.[0]); e.target.value = '' }} />
       {busy === 'read' && <p className="m-0 text-[13px] text-muted">Reading it now. This takes about 15 seconds.</p>}
@@ -130,7 +140,7 @@ export function ImportCard<F extends SpaceImport | OfferingImport>({ kind, onFil
           <p className="m-0 rounded-xl bg-surface px-3.5 py-3 text-[13px] leading-normal text-text">
             Done. We filled in what we found. Please read through and fix anything that isn't quite right.
             {done.notes && <span className="mt-1 block text-subtle">{done.notes}</span>}
-            {kind === 'offering' && (done.fields as OfferingImport).price_note && <span className="mt-1 block text-subtle">{`Price on the flyer: ${(done.fields as OfferingImport).price_note}`}</span>}
+            {kind !== 'space' && (done.fields as OfferingImport).price_note && <span className="mt-1 block text-subtle">{`Price on the flyer: ${(done.fields as OfferingImport).price_note}`}</span>}
           </p>
           {onPhotos && done.photos.length > 0 && !added && (
             <div className="flex flex-col gap-2.5">
@@ -156,6 +166,14 @@ export function ImportCard<F extends SpaceImport | OfferingImport>({ kind, onFil
               </button>
             </div>
           )}
+          {onFlyer && flyer && (flyerUsed
+            ? <p className="m-0 text-[13px] text-muted">The flyer is your photo now. You can change it below.</p>
+            : (
+              <button type="button" onClick={() => { onFlyer(flyer); setFlyerUsed(true) }} className="flex min-h-12 items-center gap-3 rounded-xl ring-rainbow px-3 text-left text-[14px] text-gold-pale">
+                <img src={flyer} alt="" className="h-9 w-9 flex-none rounded-md object-cover" />
+                Use the flyer as the photo
+              </button>
+            ))}
           {added > 0 && <p className="m-0 text-[13px] text-muted">{`${added} photo${added === 1 ? '' : 's'} added. You'll see them with your photos.`}</p>}
         </div>
       )}
