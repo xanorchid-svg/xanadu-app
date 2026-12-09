@@ -71,7 +71,7 @@ export default function Messages() {
   return (
     <Screen footer={<TabsFor role={role} />}>
       <Page className="gap-4">
-        <div className="flex items-center justify-between gap-3"><H1>Messages</H1><Bell /></div>
+        <div className="flex items-center justify-between gap-3"><H1>Messages</H1><span className="flex items-center gap-2"><Link to="/messages/new" className="flex min-h-11 items-center rounded-full bg-iri px-4 text-[14px] font-semibold text-navy no-underline hover:text-navy">New message</Link><Bell /></span></div>
 
         {/* the Xanadu team is always at the top */}
         <Link to="/messages/team" className="flex min-h-[72px] items-center gap-3 rounded-[18px] bg-plum/60 px-3.5 py-3 text-text no-underline ring-iri">

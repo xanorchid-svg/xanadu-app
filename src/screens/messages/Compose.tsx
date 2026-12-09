@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { BackButton, Screen } from '../../components/ui'
 import { Loading, useAuth } from '../../auth'
 import { supabase } from '../../lib/supabase'
@@ -44,7 +44,8 @@ export default function Compose() {
     return () => { live = false }
   }, [to, spaceId, offeringId])
 
-  if (!to || to === session?.user.id) return <Navigate to="/messages" replace />
+  if (!to) return <NewMessage />
+  if (to === session?.user.id) return <Navigate to="/messages" replace />
   if (loading || who === undefined) return <Loading label="Opening…" />
 
   const existing = threads.find((t) => t.other_id === to)
@@ -93,6 +94,47 @@ export default function Compose() {
         {error && <p role="alert" className="m-0 text-[13px] text-gold-pale">{error}</p>}
         <button type="button" onClick={send} disabled={busy || !text.trim()} className="min-h-[54px] rounded-2xl bg-iri text-[15px] font-semibold text-navy disabled:opacity-60">{busy ? 'Sending…' : 'Send message'}</button>
         <p className="m-0 text-center text-[12px] text-faint">Be kind. You can report or block anyone from inside the conversation.</p>
+      </div>
+    </Screen>
+  )
+}
+
+type Member = { id: string; name: string; photo_url: string; role: string; town: string; space_name: string | null }
+
+/** /messages/new with no one picked yet: search the members you can write to. */
+function NewMessage() {
+  const [q, setQ] = useState('')
+  const [members, setMembers] = useState<Member[] | null>(null)
+  useEffect(() => {
+    let live = true
+    const t = setTimeout(() => {
+      supabase.rpc('message_directory', { p_q: q.trim() }).then(({ data }) => { if (live) setMembers((data as Member[]) ?? []) })
+    }, q ? 250 : 0)
+    return () => { live = false; clearTimeout(t) }
+  }, [q])
+  return (
+    <Screen>
+      <div className="flex flex-col gap-4 px-5 pt-safe pb-8">
+        <BackButton to="/messages" />
+        <h1 className="m-0 font-display text-[30px] font-medium text-ink">New message</h1>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} autoFocus placeholder="Search by name, space or town"
+          aria-label="Search members" className="min-h-12 rounded-[14px] border border-line bg-surface-2 px-4 text-[15px] text-text outline-none placeholder:text-faint focus:border-gold" />
+        {members === null ? <span className="text-[13px] text-subtle">Loading members…</span>
+          : members.length === 0 ? <p className="m-0 text-[14px] text-subtle">{q.trim() ? `No one matches "${q.trim()}".` : 'No members to message yet.'}</p>
+          : (
+            <div className="flex flex-col gap-2">
+              {members.map((m) => (
+                <Link key={m.id} to={`/messages/new?to=${m.id}`} className="flex items-center gap-3 rounded-[18px] bg-surface p-3 text-text no-underline">
+                  <Avatar name={m.space_name || m.name} photo={m.photo_url} size={44} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="truncate text-[15px] font-semibold text-ink">{m.role === 'container' && m.space_name ? m.space_name : m.name}</span>
+                    <span className="truncate text-xs text-subtle">{[roleName(m.role), m.town].filter(Boolean).join(' · ')}</span>
+                  </span>
+                  <span className="text-gold-soft" aria-hidden>›</span>
+                </Link>
+              ))}
+            </div>
+          )}
       </div>
     </Screen>
   )

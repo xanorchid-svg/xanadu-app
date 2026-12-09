@@ -10,6 +10,7 @@ import EventClaim from '../../components/EventClaim'
 import { GuestGoing, GuestInvite } from '../../components/Guest'
 import PlaceMap from '../../components/PlaceMap'
 import { locate } from '../../places'
+import { supabase } from '../../lib/supabase'
 import { contactLink, deleteSharedEvent, fetchCommunityEvent, safeLink, whenLabel, type CommunityEvent } from '../../events'
 
 /** A community event: what a member shared, clearly marked as not verified by Xanadu. */
@@ -22,7 +23,15 @@ export default function EventPage() {
   const [reported, setReported] = useState(false)
   const [error, setError] = useState('')
 
+  const [hostId, setHostId] = useState<string | null>(null)
+
   useEffect(() => { fetchCommunityEvent(id ?? '').then(setE) }, [id])
+  // the verified host on Xanadu (a Facilitator, or the space's owner), so members can message them here
+  useEffect(() => {
+    if (!e) return
+    if (e.facilitator_id) { setHostId(e.facilitator_id); return }
+    if (e.space_id) supabase.from('spaces').select('owner_id').eq('id', e.space_id).maybeSingle().then(({ data }) => setHostId(data?.owner_id ?? null))
+  }, [e])
   if (e === undefined) return <Loading label="Opening event…" />
 
   const back = (
@@ -89,6 +98,9 @@ export default function EventPage() {
 
         <PlaceMap spot={locate(e.venue, e.town)} name={e.venue} />
 
+        {session && hostId && hostId !== session.user.id && (
+          <Link to={`/messages/new?to=${hostId}${e.space_id ? `&space=${e.space_id}` : ''}`} className="flex min-h-[52px] items-center justify-center rounded-2xl bg-iri text-[15px] font-semibold text-navy no-underline hover:text-navy">Message the host on Xanadu</Link>
+        )}
         {(contact || link) && (
           <div className="flex flex-col gap-2">
             {contact && <a href={contact} target="_blank" rel="noreferrer noopener" className="flex min-h-[52px] items-center justify-center rounded-2xl bg-iri text-[15px] font-semibold text-navy no-underline hover:text-navy">
