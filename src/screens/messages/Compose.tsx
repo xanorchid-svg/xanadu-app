@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { BackButton, Screen } from '../../components/ui'
 import { Loading, useAuth } from '../../auth'
 import { supabase } from '../../lib/supabase'
-import { roleName, startThread, useThreads } from '../../threads'
+import { MESSAGING_ON, roleName, startThread, useThreads } from '../../threads'
 import { NEW_MESSAGE_ON } from './Messages'
 import { Avatar } from '../community/Community'
 
@@ -45,6 +45,7 @@ export default function Compose() {
     return () => { live = false }
   }, [to, spaceId, offeringId])
 
+  if (!MESSAGING_ON) return <Navigate to="/" replace />
   if (!to) return NEW_MESSAGE_ON ? <NewMessage /> : <Navigate to="/messages" replace />
   if (to === session?.user.id) return <Navigate to="/messages" replace />
   if (loading || who === undefined) return <Loading label="Opening…" />

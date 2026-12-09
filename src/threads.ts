@@ -9,6 +9,9 @@ import { useAuth } from './auth'
  * and approved Facilitators and Containers can message each other. Hosts can't cold-message Seekers.
  */
 
+/** Member-to-member messaging paused by Xan (Dec 9, 2026). Contacting organizers on WhatsApp stays. Set true to bring Messages back. */
+export const MESSAGING_ON: boolean = false
+
 export type ThreadRole = 'seeker' | 'container' | 'facilitator'
 export type ThreadSummary = {
   id: string; other_id: string; name: string; photo_url: string; role: ThreadRole; status: string

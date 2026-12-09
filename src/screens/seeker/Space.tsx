@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { LANDSCAPES, placeLabel, STAYS } from '../../data'
 import { LandChip } from '../../components/Lifestyle'
 import { fetchListings, useSaved, type Listing } from '../../store'
+import { MESSAGING_ON } from '../../threads'
 import { ReportSheet } from '../../components/Report'
 
 type Row = {
@@ -53,7 +54,7 @@ export default function Space() {
   const saved = isSaved('space', space.id)
   const ask = (topic: string) => `/messages?draft=${encodeURIComponent(topic)}`
   // Seekers, and approved Facilitators, can message the space directly
-  const canMessage = !own && (isSeeker || (profile?.role === 'facilitator' && profile.status === 'approved'))
+  const canMessage = MESSAGING_ON && !own && (isSeeker || (profile?.role === 'facilitator' && profile.status === 'approved'))
   const message = (draft = '') => `/messages/new?to=${space.owner_id}&space=${space.id}${draft ? `&draft=${encodeURIComponent(draft)}` : ''}`
 
   const facts: [string, string][] = [
@@ -118,7 +119,7 @@ export default function Space() {
           <section className="flex flex-col gap-2 rounded-[18px] bg-plum p-4">
             <h2 className={h2}>Volunteer exchange</h2>
             <p className="m-0 text-[14px] leading-relaxed whitespace-pre-line text-muted">{space.volunteer_details || 'This space welcomes volunteers. Ask us for the details.'}</p>
-            {isSeeker && <Link to={message(`Hi! I'd love to volunteer at ${space.name}. `)} className="flex min-h-11 items-center self-start rounded-xl bg-iri px-4 text-[13px] font-semibold text-navy no-underline hover:text-navy">Ask about volunteering</Link>}
+            {isSeeker && MESSAGING_ON && <Link to={message(`Hi! I'd love to volunteer at ${space.name}. `)} className="flex min-h-11 items-center self-start rounded-xl bg-iri px-4 text-[13px] font-semibold text-navy no-underline hover:text-navy">Ask about volunteering</Link>}
           </section>
         )}
         {facts.length > 0 && (

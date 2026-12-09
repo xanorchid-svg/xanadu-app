@@ -33,15 +33,13 @@ export default function EventClaim({ eventId, title }: { eventId: string; title:
         {sent.length ? (
           <p className="m-0 text-iri-teal">{sent.includes('remove') ? 'We have your request to remove it.' : 'We have your claim. The team will be in touch.'}</p>
         ) : (
-          <p className="m-0">
-            Is this yours?{' '}
-            <button type="button" onClick={() => setOpen('claim')} className="text-gold-pale underline underline-offset-2">Claim it</button>
-            {' or '}
-            <button type="button" onClick={() => setOpen('remove')} className="text-gold-pale underline underline-offset-2">ask us to remove it</button>.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <button type="button" onClick={() => setOpen('claim')} className="min-h-11 rounded-xl bg-iri text-[14px] font-semibold text-navy">This is my event</button>
+            <button type="button" onClick={() => setOpen('remove')} className="min-h-9 self-center text-[12.5px] text-subtle underline underline-offset-2">Ask us to remove it</button>
+          </div>
         )}
       </div>
-      {open && !session && <JoinSheet title={open === 'claim' ? 'Is this your event?' : 'Want it taken down?'} body={open === 'claim' ? 'Sign in or join free to claim it. Events are claimed by verified Facilitators and Containers, so you’ll apply in a few minutes and we link it to you once you’re approved.' : 'Sign in or join free and ask us to remove it. The team will take it down.'} onClose={() => setOpen(null)} />}
+      {open && !session && <JoinSheet title={open === 'claim' ? 'This is my event' : 'Want it taken down?'} body={open === 'claim' ? 'Sign in or join free to claim it. Events are claimed by verified Facilitators and Containers, so you’ll apply in a few minutes and we link it to you once you’re approved.' : 'Sign in or join free and ask us to remove it. The team will take it down.'} onClose={() => setOpen(null)} />}
       {open && session && <ClaimSheet kind={open} eventId={eventId} title={title} onClose={() => setOpen(null)} onDone={(k) => { setSent((s) => [...s, k]); setOpen(null) }} />}
     </>
   )
