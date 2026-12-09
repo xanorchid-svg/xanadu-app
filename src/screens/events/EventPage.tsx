@@ -53,6 +53,7 @@ export default function EventPage() {
   )
 
   const mine = e.submitted_by === session?.user.id
+  const claimable = !mine && e.status === 'live' && !e.facilitator_id && !e.space_id
   const contact = e.contact ? contactLink(e.contact) : null
   const link = e.link ? safeLink(e.link) : null
   const rows: [string, string][] = [
@@ -84,7 +85,7 @@ export default function EventPage() {
           <h1 className="m-0 font-display text-[34px] leading-[1.05] font-medium text-ink">{e.title}</h1>
         </div>
 
-        {!mine && e.status === 'live' && !e.facilitator_id && !e.space_id ? <EventClaim eventId={e.id} title={e.title} /> : (
+        {claimable ? <p className="m-0 text-[12.5px] leading-normal text-subtle">Not verified by Xanadu: check the details with the organizer before you go.</p> : (
         <div className="rounded-xl ring-rainbow px-3.5 py-3 text-[13px] leading-normal text-subtle">
           {mine && e.status !== 'live'
             ? e.status === 'pending' ? 'You shared this. It’s with the Xanadu team and not on the calendar yet.' : 'You shared this. The team didn’t add it to the calendar.'
@@ -117,7 +118,8 @@ export default function EventPage() {
 
         {e.description && <p className="m-0 text-[15px] leading-relaxed whitespace-pre-line text-muted">{e.description}</p>}
 
-        {!mine && <FoundingInvite variant="line" />}
+        {/* claiming sits at the bottom, small (Xan, Dec 9, 2026) */}
+        {claimable ? <EventClaim eventId={e.id} title={e.title} /> : !mine && <FoundingInvite variant="line" />}
 
         {error && <p role="alert" className="m-0 text-[13px] text-gold-pale">{error}</p>}
         {mine
