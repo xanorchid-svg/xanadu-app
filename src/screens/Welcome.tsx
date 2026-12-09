@@ -165,6 +165,7 @@ function SeekerWelcome() {
 
   const go = (n: number) => {
     if (n > step && step === 0 && !name.trim()) { setError('Please add your name.'); return }
+    if (n > step && step === 0 && !photo) { setError('Please add a photo of you.'); return }
     setError(''); setStep(n)
   }
   const finish = async () => {
@@ -183,7 +184,7 @@ function SeekerWelcome() {
       {step === 0 && (
         <>
           <Title sub="A few details so Xanadu feels like yours.">Welcome, Seeker</Title>
-          <AvatarPicker photo={photo} onChange={setPhoto} label="Add a photo (optional)" />
+          <AvatarPicker photo={photo} onChange={setPhoto} label="Add a photo" />
           <TextField label="Your name" value={name} onChange={setName} autoComplete="name" />
           <TextField label="Where you live (optional)" value={region} onChange={setRegion} placeholder="e.g. Denver, Colorado" />
           <HeardFrom h={heard} optional />
@@ -234,17 +235,22 @@ function ContainerWelcome({ update = false }: { update?: boolean }) {
     if (n > step && step === 0 && (!space.name.trim() || !space.country.trim() || !space.town.trim())) { setError('Please add your space name, country and town.'); return }
     if (n > step && step === 0 && !adding && !update && !heard.pick) { setError('Please tell us where you heard about Xanadu.'); return }
     if (n > step && step === 1 && !space.about.trim()) { setError('Please describe your space in a few sentences.'); return }
+    if (n > step && step === 2 && !space.photos.length) { setError('Please add at least one photo of your space.'); return }
     setError(''); setStep(n)
   }
   const finish = async () => {
+    if (!space.photos.length) { setError('Please add at least one photo of your space.'); return }
     if (!proof.trim()) { setError('Please share reviews or referrals so we can welcome you.'); return }
     if (!agreed) { setError('Please agree to the community guidelines.'); return }
     setBusy(true); setError('')
     const e1 = await saveSpace(space)
     const e2 = e1 ?? await savePrivateDetails(session!.user.id, { proof: proof.trim(), phone: phone.trim(), agreed_guidelines: true })
     // a member adding a space keeps their own name and about; the space has its own
-    const e3 = e2 ?? (update ? null : await updateProfile(adding ? { onboarded: true }
-      : { name: space.name.trim(), town: space.town.trim(), practices: space.practices, about: space.about.trim(), heard_from: heard.value, onboarded: true }))
+    // their profile picture is the first photo of their space, unless they already have one
+    let pic = profile?.photo_url ?? ''
+    if (!e2 && !pic) { const { data } = await supabase.from('spaces').select('photos').eq('owner_id', session!.user.id).order('created_at').limit(1).maybeSingle(); pic = (data?.photos as string[] | undefined)?.[0] ?? '' }
+    const e3 = e2 ?? (update ? null : await updateProfile(adding ? { onboarded: true, ...(pic && !profile?.photo_url ? { photo_url: pic } : {}) }
+      : { name: space.name.trim(), town: space.town.trim(), practices: space.practices, about: space.about.trim(), heard_from: heard.value, photo_url: pic, onboarded: true }))
     const e4 = e3 ?? await after('container', update)
     if (e4) { setError(friendlyError(e4)); setBusy(false) }
   }
@@ -275,7 +281,7 @@ function ContainerWelcome({ update = false }: { update?: boolean }) {
       )}
       {step === 2 && (
         <>
-          <Title sub="Photos can be added or changed anytime from your profile.">Photos & details</Title>
+          <Title sub="Add at least one photo of your space. You can change them anytime.">Photos & details</Title>
           <PhotoGallery photos={space.photos} onChange={(p) => set('photos', p)} />
           <div className="grid grid-cols-2 gap-2.5">
             <TextField label="Sleeps" value={space.sleeps} onChange={(v) => set('sleeps', v)} placeholder="e.g. 16" />
@@ -341,6 +347,7 @@ function FacilitatorWelcome({ update = false }: { update?: boolean }) {
 
   const go = (n: number) => {
     if (n > step && step === 0 && (!name.trim() || !town.trim())) { setError("Please add your name and where you're based."); return }
+    if (n > step && step === 0 && !photo) { setError('Please add a photo of you.'); return }
     if (n > step && step === 0 && !phone.trim()) { setError('Please add your phone or WhatsApp so we can reach you.'); return }
     if (n > step && step === 0 && !contactEmail.trim()) { setError('Please add your email.'); return }
     if (n > step && step === 0 && !adding && !update && !heard.pick) { setError('Please tell us where you heard about Xanadu.'); return }
