@@ -4,6 +4,7 @@ import { Screen } from '../../components/ui'
 import { IconBack } from '../../components/icons'
 import { Loading, useAuth } from '../../auth'
 import { contactLink, safeLink, useMemberReviews } from '../../events'
+import { MESSAGING_ON } from '../../threads'
 import { fetchService, useServiceInterest, type Provider, type Service } from '../../sessions'
 
 /**
@@ -113,9 +114,9 @@ export default function ServicePage() {
               className={`flex min-h-12 items-center justify-center rounded-2xl text-[15px] ${interest.me ? 'border border-line-2 text-text' : 'bg-iri font-semibold text-navy'}`}>
               {busy ? '…' : interest.me ? 'You’re interested ✓  ·  Tap to change' : 'I’m interested'}
             </button>
-            <span className="text-center text-[12px] text-subtle">{interest.me ? `${first} has been told. Message them to find a time.` : `${first} will see your first name. Nothing is booked until you agree.`}</span>
-            <Link to={`/messages/new?to=${s.owner_id}&draft=${encodeURIComponent(draft)}`}
-              className="flex min-h-12 items-center justify-center rounded-2xl border border-line-2 text-[15px] text-text no-underline">{`Message ${first}`}</Link>
+            <span className="text-center text-[12px] text-subtle">{interest.me ? `${first} has been told${MESSAGING_ON ? '. Message them to find a time.' : ' and will be in touch.'}` : `${first} will see your first name. Nothing is booked until you agree.`}</span>
+            {MESSAGING_ON && <Link to={`/messages/new?to=${s.owner_id}&draft=${encodeURIComponent(draft)}`}
+              className="flex min-h-12 items-center justify-center rounded-2xl border border-line-2 text-[15px] text-text no-underline">{`Message ${first}`}</Link>}
             {link && <a href={link} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center text-[14px] no-underline">Book on their website ›</a>}
             {!link && contact && <a href={contact} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center text-[14px] no-underline">{`Contact ${first} directly ›`}</a>}
             {error && <span className="text-center text-[13px] text-gold-pale">{error}</span>}

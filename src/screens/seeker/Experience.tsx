@@ -10,6 +10,7 @@ import { fetchGuide, leaveOffering, useSaved, type Guide, type Offering, type Pu
 import { LedBy, OutsideVenue } from '../../components/People'
 import PlaceMap from '../../components/PlaceMap'
 import { locate } from '../../places'
+import { MESSAGING_ON } from '../../threads'
 import { ReportSheet } from '../../components/Report'
 
 type Row = Offering & { owner_id: string }
@@ -171,12 +172,12 @@ export default function Experience() {
         {!space && o.venue_name && <OutsideVenue name={o.venue_name} place={o.venue_place ?? ''} />}
         {!space && !o.venue_name && !o.space_id && o.facilitator_id && <OutsideVenue name="" place="" />}
         <PlaceMap spot={space ? locate(space.name, [space.town, space.region].join(' ')) : locate(o.venue_name ?? '', o.venue_place ?? '')} name={space?.name ?? o.venue_name ?? ''} />
-        {space && !part && (isSeeker || (profile?.role === 'facilitator' && profile.status === 'approved')) && (
+        {MESSAGING_ON && space && !part && (isSeeker || (profile?.role === 'facilitator' && profile.status === 'approved')) && (
           <Link to={`/messages/new?to=${space.owner_id}&space=${space.id}&offering=${o.id}`}
             className="-mt-2 flex min-h-12 items-center justify-center rounded-2xl border border-line-2 text-[15px] text-text no-underline">{`Message ${space.name}`}</Link>
         )}
 
-        {guide && <LedBy guide={guide} offeringId={o.id} canMessage={!part && guide.id !== me && (isSeeker || profile?.role === 'container')} />}
+        {guide && <LedBy guide={guide} offeringId={o.id} canMessage={MESSAGING_ON && !part && guide.id !== me && (isSeeker || profile?.role === 'container')} />}
 
         {(mySpace || iLead) && (
           <section className="flex flex-col gap-2 rounded-[18px] border border-line-2 p-4">
