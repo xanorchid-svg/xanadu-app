@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import type { Role } from './data'
+import AddPhoto from './components/AddPhoto'
 import { DoorsClosed, waitsForDoors } from './components/Doors'
 
 export type DbRole = 'seeker' | 'container' | 'facilitator'
@@ -170,6 +171,8 @@ export function RequireRole({ role, children, guests = false }: { role: DbRole |
   if (!session) { rememberReturn(location.pathname + location.search); return <Navigate to="/?mode=signin" replace /> }
   if (!profile) return <Loading label="Setting up your account…" />
   if (!profile.onboarded) return <Navigate to="/welcome" replace />
+  // everyone has a photo: members who joined without one (e.g. on the website) add it first
+  if (!profile.photo_url) return <AddPhoto />
   if (role !== 'any' && profile.role !== role) return <Navigate to={HOME[profile.role]} replace />
   // On the list: until the doors open, a Seeker's Community, member messages and one-on-one sessions wait
   if (profile.role === 'seeker' && !access && waitsForDoors(location.pathname)) return <DoorsClosed />
