@@ -26,7 +26,7 @@ type Email = { subject: string; preheader: string; heading: string; paragraphs: 
 type Notification = { id: string; user_id: string; kind: string; title: string; body: string; link: string; pushed_at: string | null }
 
 /** Emails for notifications: approvals, decisions, team replies, new messages, Community requests, new matches. */
-function composeNotification(n: Notification): Email {
+function composeNotification(n: Notification, full?: string): Email {
   const url = `${APP}${n.link.startsWith('/') ? n.link : `/${n.link}`}`
   const isMessage = n.kind === 'message' || n.kind === 'team_message'
   // approval: a real welcome, with the first steps for their side of Xanadu
@@ -37,10 +37,11 @@ function composeNotification(n: Notification): Email {
       preheader: container ? 'Your space is part of the network. Here are your first steps.' : 'You’re a Xanadu Facilitator. Here are your first steps.',
       heading: 'Welcome to Xanadu ✦',
       // the team's welcome message (from the console template) already names the first steps
+      // the full welcome (notifications keep only 300 characters), one paragraph per block
       paragraphs: [
-        n.body || (container
+        ...(full || n.body ? (full || n.body).split(/\n{2,}/).map((t) => t.trim()).filter(Boolean) : [container
           ? 'You’ve been personally reviewed and welcomed into Xanadu. Post your first offering, make your space page shine, and say hello to the Facilitators who write to you.'
-          : 'You’ve been personally reviewed and welcomed into Xanadu. Find your space, complete your profile, and find your people in Community.'),
+          : 'You’ve been personally reviewed and welcomed into Xanadu. Find your space, complete your profile, and find your people in Community.']),
         `Your ${container ? 'Container' : 'Facilitator'} side of Xanadu is open now.`,
       ],
       button: { label: container ? 'Enter your space' : 'Find your space', url },
@@ -116,7 +117,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 /** Email-client-safe HTML: tables, inline styles, no gradients or web fonts required. */
 function html(e: Email) {
-  const p = e.paragraphs.map((t) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#EDE6DA;">${esc(t)}</p>`).join('')
+  // line breaks inside a paragraph (bullet lists) stay as line breaks
+  const p = e.paragraphs.map((t) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#EDE6DA;">${esc(t).replace(/\n/g, '<br>')}</p>`).join('')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(e.subject)}</title></head>
 <body style="margin:0;padding:0;background:#0C1522;">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0C1522;">${esc(e.preheader)}</span>
@@ -342,9 +344,16 @@ Deno.serve(async (req) => {
 
   let email: Email | null
   if (job.kind.startsWith('n:')) {
-    const { data: n } = await admin.from('notifications').select('id, user_id, kind, title, body, link, pushed_at').eq('id', job.kind.slice(2)).maybeSingle()
+    const { data: n } = await admin.from('notifications').select('id, user_id, kind, title, body, link, pushed_at, created_at').eq('id', job.kind.slice(2)).maybeSingle()
     if (!n) return fail('notification no longer exists', 'skipped')
-    email = composeNotification(n as Notification)
+    // approvals: the team's full welcome message, which the notification shortens
+    let full: string | undefined
+    if (n.kind === 'approved') {
+      const { data: m } = await admin.from('messages').select('body, created_at').eq('user_id', n.user_id).eq('from_team', true)
+        .gte('created_at', new Date(new Date(n.created_at).getTime() - 5 * 60_000).toISOString()).order('created_at', { ascending: false }).limit(1).maybeSingle()
+      if (m?.body) full = m.body
+    }
+    email = composeNotification(n as Notification, full)
   } else {
     const { data: profile } = await admin.from('profiles').select('name').eq('id', job.user_id).maybeSingle()
     const { data: space } = await admin.from('spaces').select('name').eq('owner_id', job.user_id).order('created_at').limit(1).maybeSingle()
