@@ -11,7 +11,9 @@ import {
 } from '../../community'
 
 const RADII = [5, 10, 25] as const
-const TABS = ['Nearby', 'Connections'] as const
+/** Paused (Dec 8, 2026): Community doesn't ask for location. Set to true to bring back Nearby. */
+const LOCATION_ON = false
+const TABS = LOCATION_ON ? (['Nearby', 'Connections'] as const) : (['Connections'] as const)
 
 export function Avatar({ name, photo, size = 52 }: { name: string; photo: string; size?: number }) {
   return (
@@ -28,7 +30,7 @@ const btn = 'min-h-10 rounded-xl px-3.5 text-[13px] font-semibold'
 /** Community: see Seekers and Facilitators nearby, connect, and chat once both say yes. */
 export default function Community() {
   const { profile, session, updateProfile } = useAuth()
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Nearby')
+  const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0])
   const [radius, setRadius] = useState<number>(5)
   const [located, setLocated] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
@@ -40,11 +42,11 @@ export default function Community() {
   const userId = session?.user.id ?? ''
   const visible = !!profile?.community_visible
   const approved = profile?.role === 'seeker' || profile?.status === 'approved'
-  const ready = visible && approved && !!located
+  const ready = LOCATION_ON && visible && approved && !!located
   const { members, loading, reload } = useNearby(radius, ready)
   const { connections, loading: cLoading, reload: cReload } = useConnections()
 
-  useEffect(() => { if (userId) hasLocation(userId).then(setLocated) }, [userId])
+  useEffect(() => { if (!LOCATION_ON) { setLocated(true); return } if (userId) hasLocation(userId).then(setLocated) }, [userId])
 
   if (!profile) return null
   if (profile.role === 'container') return <Navigate to={HOME.container} replace />
@@ -54,6 +56,7 @@ export default function Community() {
     setBusy(true); setError('')
     const err = await updateProfile({ community_visible: true })
     if (err) { setError(err); setBusy(false); return }
+    if (!LOCATION_ON) { setBusy(false); setLocated(true); return }
     const locErr = await shareApproxLocation(userId)
     setBusy(false)
     if (locErr) setError(locErr); else setLocated(true)
@@ -66,7 +69,7 @@ export default function Community() {
   }
   const leave = async () => {
     setBusy(true)
-    await forgetLocation(userId)
+    if (LOCATION_ON) await forgetLocation(userId)
     await updateProfile({ community_visible: false })
     setLocated(false); setSettings(false); setBusy(false)
   }
@@ -92,7 +95,7 @@ export default function Community() {
     <div className="flex items-start justify-between gap-3">
       <div className="flex flex-col gap-1">
         <h1 className="m-0 font-display text-[34px] leading-[1.05] font-medium text-ink">Community</h1>
-        <span className="text-[13px] text-subtle">Seekers and Facilitators near you</span>
+        <span className="text-[13px] text-subtle">{LOCATION_ON ? 'Seekers and Facilitators near you' : 'Seekers and Facilitators on Xanadu'}</span>
       </div>
       {visible && located && (
         <button type="button" onClick={() => setSettings(!settings)} aria-expanded={settings}
@@ -108,7 +111,7 @@ export default function Community() {
         <Page>
           {header}
           <EmptyState icon={<IconPeople size={32} />} title="Opens once you're approved">
-            Community is where you'll meet Seekers and other Facilitators nearby. It opens as soon as your profile is approved.
+            Community is where you'll meet Seekers and other Facilitators. It opens as soon as your profile is approved.
           </EmptyState>
         </Page>
       </Screen>
@@ -123,16 +126,25 @@ export default function Community() {
           {header}
           <section className="flex flex-col gap-4 rounded-[22px] bg-plum p-5">
             <div className="text-gold-soft"><IconPeople size={36} /></div>
-            <h2 className="m-0 font-display text-[26px] leading-tight text-ink">Find your people nearby</h2>
-            <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[14px] leading-relaxed text-muted">
-              <li>See Seekers and Facilitators within a few miles of you.</li>
-              <li>Connect, and chat once they say yes too.</li>
-              <li>Others only see your name, photo, practices and roughly how far away you are. Never your exact location.</li>
-              <li>You can hide yourself any time.</li>
-            </ul>
+            <h2 className="m-0 font-display text-[26px] leading-tight text-ink">{LOCATION_ON ? 'Find your people nearby' : 'Find your people'}</h2>
+            {LOCATION_ON ? (
+              <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[14px] leading-relaxed text-muted">
+                <li>See Seekers and Facilitators within a few miles of you.</li>
+                <li>Connect, and chat once they say yes too.</li>
+                <li>Others only see your name, photo, practices and roughly how far away you are. Never your exact location.</li>
+                <li>You can hide yourself any time.</li>
+              </ul>
+            ) : (
+              <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[14px] leading-relaxed text-muted">
+                <li>See who's going to the gatherings you're going to.</li>
+                <li>Connect, and chat once they say yes too.</li>
+                <li>Others only see your name, photo and practices.</li>
+                <li>You can hide yourself any time.</li>
+              </ul>
+            )}
             {error && <p role="alert" className="m-0 text-[13px] text-gold-pale">{error}</p>}
-            <PrimaryButton onClick={join}>{busy ? 'Joining…' : visible ? 'Share my approximate location' : 'Join Community'}</PrimaryButton>
-            <span className="text-center text-xs text-subtle">Your phone will ask to share your location.</span>
+            <PrimaryButton onClick={join}>{busy ? 'Joining…' : visible && LOCATION_ON ? 'Share my approximate location' : 'Join Community'}</PrimaryButton>
+            {LOCATION_ON && <span className="text-center text-xs text-subtle">Your phone will ask to share your location.</span>}
           </section>
         </Page>
       </Screen>
@@ -149,19 +161,19 @@ export default function Community() {
         {settings && (
           <section className="flex flex-col gap-3 rounded-[20px] bg-surface p-4">
             <div className="flex items-center justify-between gap-3">
-              <span className="flex flex-col gap-0.5"><span className="text-[15px] font-semibold text-ink">Show me in Community</span><span className="text-xs text-subtle">Turning this off hides you and forgets your location</span></span>
+              <span className="flex flex-col gap-0.5"><span className="text-[15px] font-semibold text-ink">Show me in Community</span><span className="text-xs text-subtle">{LOCATION_ON ? 'Turning this off hides you and forgets your location' : 'Turning this off hides you from other members'}</span></span>
               <Switch on label="Show me in Community" onChange={() => leave()} />
             </div>
-            <button type="button" onClick={refreshLocation} className="flex min-h-11 items-center gap-2 text-[14px] text-gold-pale">
+            {LOCATION_ON && <button type="button" onClick={refreshLocation} className="flex min-h-11 items-center gap-2 text-[14px] text-gold-pale">
               <IconPin size={18} />{busy ? 'Updating…' : 'Update my location'}
-            </button>
+            </button>}
           </section>
         )}
 
         {error && <p role="alert" className="m-0 text-[13px] text-gold-pale">{error}</p>}
         {notice && <p role="status" className="m-0 rounded-xl bg-surface px-3.5 py-2.5 text-[13px] text-muted">{notice}</p>}
 
-        <Segmented label="Community" options={TABS} value={tab} onChange={setTab} />
+        {TABS.length > 1 && <Segmented label="Community" options={TABS} value={tab} onChange={setTab} />}
 
         {tab === 'Nearby' && (
           <>
@@ -193,7 +205,7 @@ export default function Community() {
               </div>
             ) : (
               <EmptyState icon={<IconChat size={32} />} title="No connections yet">
-                Connect with someone nearby. Once they say yes, you can chat here.
+                {LOCATION_ON ? 'Connect with someone nearby. Once they say yes, you can chat here.' : "Say you're going to a gathering to see who else is going and connect. Once they say yes, you can chat here."}
               </EmptyState>
             )
         )}

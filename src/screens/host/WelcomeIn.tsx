@@ -23,7 +23,7 @@ const WELCOME: Record<'container' | 'facilitator', { kicker: string; lede: strin
     steps: [
       { title: 'Find your space', sub: 'Explore verified retreat spaces and write to the ones that fit your work.', to: '/facilitator/spaces' },
       { title: 'Complete your profile', sub: 'Your practice, your training, your photo. Spaces read this first.', to: '/facilitator/profile' },
-      { title: 'Find your people', sub: 'Join Community to meet Seekers and Facilitators near you.', to: '/community' },
+      // Community paused (Dec 8, 2026): { title: 'Find your people', sub: 'Join Community to meet Seekers and Facilitators near you.', to: '/community' },
     ],
     cta: 'Find your space',
     ctaTo: '/facilitator/spaces',

@@ -3,7 +3,7 @@ import { useAuth } from '../auth'
 import { useMemberReviews, type ReviewTarget } from '../events'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { IconBack, IconCalendar, IconChat, IconCompass, IconHome, IconPeople, IconPin, IconPlus, IconUser } from './icons'
+import { IconBack, IconCalendar, IconChat, IconCompass, IconHome, IconPin, IconPlus, IconUser } from './icons'
 // IconLantern is used by the paused Local tab; re-import it when Local comes back
 
 /** Full-height screen: scrolling content plus an optional fixed footer (tab bar or action bar). */
@@ -166,7 +166,7 @@ export const SeekerTabs = () => (
     { to: '/discover', label: 'Discover', icon: <IconCompass /> },
     { to: '/calendar', label: 'Calendar', icon: <IconCalendar /> },
     // Local tab paused (Dec 8, 2026): { to: '/local', label: 'Local', icon: <IconLantern /> },
-    { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
+    // Community tab paused (Dec 8, 2026): { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
     { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
     { to: '/you', label: 'You', icon: <IconUser /> },
   ]} />
@@ -205,7 +205,7 @@ export const FacilitatorTabs = () => {
     { to: '/facilitator', label: 'Home', icon: <IconHome /> },
     { to: '/facilitator/spaces', label: 'Spaces', icon: <IconPin /> },
     // Local tab paused (Dec 8, 2026): { to: '/local', label: 'Local', icon: <IconLantern /> },
-    { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
+    // Community tab paused (Dec 8, 2026): { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
     { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
     { to: '/facilitator/profile', label: 'Profile', icon: <IconUser /> },
   ]} />

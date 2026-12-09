@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CONTACT_EMAIL } from '../data'
 
-const UPDATED = 'December 7, 2026'
+const UPDATED = 'December 8, 2026'
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   const navigate = useNavigate()
@@ -32,7 +32,7 @@ export function Privacy() {
         <li><b>Account details:</b> your email address and, if you sign in with Google or Apple, your name (and, with Google, your profile photo) from that account. With Apple you can choose to hide your email; we then receive a private relay address.</li>
         <li><b>Profile details you add:</b> name, photo, region, practices, what you're seeking, and for hosts, space or practice details, trainings, references and offerings.</li>
         <li><b>Messages</b> you send to other members or to the Xanadu team.</li>
-        <li><b>Approximate location</b>, only if you join Community. It's rounded to about 1 km on your phone before it's sent, and other members only see a distance in miles, never your location.</li>
+        <li><b>Your location</b>, only if you tap Use my location or Near me. It's used on your device to show what's close by on the map and calendar. It isn't saved by Xanadu and is never shown to other members.</li>
       </ul>
       <h2>How we use it</h2>
       <ul>
@@ -44,11 +44,11 @@ export function Privacy() {
       <h2>Who we share it with</h2>
       <p>We don't sell your information. We use trusted providers to run the app: Supabase (database, sign-in and storage), Vercel (hosting), and Google or Apple if you choose to sign in with them. They process data only to provide their service to us.</p>
       <h2>Listings and recommendations</h2>
-      <p>The Gatherings calendar and local recommendations include details about organizers, spaces and businesses (names, what they offer, where, and public links). Phone numbers and emails from community recommendations are kept by the Xanadu team and are not shown publicly. Anyone listed can ask us to see, correct or remove their details at {CONTACT_EMAIL}.</p>
+      <p>The Gatherings calendar and local recommendations include details about organizers, spaces and businesses (names, what they offer, where, and public links). Event listings also show the organizer's contact details (such as a phone or WhatsApp number, or an email) as they appear on the event's flyer or public post, so you know who to reach out to and can contact the organizer directly. Anyone listed can ask us to see, correct or remove their details at {CONTACT_EMAIL}.</p>
       <h2>Your choices</h2>
       <ul>
         <li>Edit your profile at any time from the app.</li>
-        <li>Hide yourself from Community and delete your saved location with one switch.</li>
+        <li>Turn location off any time in your phone or browser settings.</li>
         <li>Block or report any member.</li>
         <li>Delete your account and all your data yourself, any time, from your profile (Delete my account). It happens straight away and can't be undone. You can also email us and we'll do it for you.</li>
       </ul>
@@ -88,7 +88,7 @@ export function Terms() {
       <h2>Local recommendations</h2>
       <ul>
         <li>"Looking for something else?" shows people and businesses the Nosara community has recommended. It reflects what community members said, not an endorsement or review by Xanadu.</li>
-        <li>We don't publish phone numbers or emails from community recommendations. Ask us and we'll share contact details where appropriate.</li>
+        <li>Where a recommendation includes a phone number, WhatsApp, email or website that the business or person shares publicly, we show it so you can contact them directly.</li>
         <li>If you're listed and want your listing changed or removed, write to {CONTACT_EMAIL}.</li>
       </ul>
       <h2>Volunteer exchanges and bookings</h2>

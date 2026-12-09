@@ -77,10 +77,10 @@ export default function EventGoing({ e }: { e: CommunityEvent }) {
         </ul>
       )}
       {others > 0 && <span className="text-[12px] text-subtle">{`+ ${others} more ${others === 1 ? 'member' : 'members'} who keep their profile private`}</span>}
-      {!visible && going > (me ? 1 : 0) && (
+      {/* Community paused (Dec 8, 2026) */ false && !visible && going > (me ? 1 : 0) && (
         <Link to="/community" className="text-[13px] text-gold-soft no-underline">Turn on Community to see who’s going and connect ›</Link>
       )}
-      {me && !visible && <span className="text-[12px] text-subtle">Only members who share their profile in Community appear here by name.</span>}
+      {false && me && !visible && <span className="text-[12px] text-subtle">Only members who share their profile in Community appear here by name.</span>}
 
       {reviewing && <ReviewSheet e={e} onClose={() => setReviewing(false)} onDone={() => { setReviewing(false); setReviewed(true) }} />}
     </section>
