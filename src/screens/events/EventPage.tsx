@@ -13,6 +13,9 @@ import { locate } from '../../places'
 import { supabase } from '../../lib/supabase'
 import { contactLink, deleteSharedEvent, fetchCommunityEvent, safeLink, whenLabel, type CommunityEvent } from '../../events'
 
+/** "Message the host on Xanadu" paused with New message (Dec 8, 2026). */
+const MESSAGE_HOST_ON: boolean = false
+
 /** A community event: what a member shared, clearly marked as not verified by Xanadu. */
 export default function EventPage() {
   const { id } = useParams()
@@ -98,7 +101,7 @@ export default function EventPage() {
 
         <PlaceMap spot={locate(e.venue, e.town)} name={e.venue} />
 
-        {session && hostId && hostId !== session.user.id && (
+        {MESSAGE_HOST_ON && session && hostId && hostId !== session.user.id && (
           <Link to={`/messages/new?to=${hostId}${e.space_id ? `&space=${e.space_id}` : ''}`} className="flex min-h-[52px] items-center justify-center rounded-2xl bg-iri text-[15px] font-semibold text-navy no-underline hover:text-navy">Message the host on Xanadu</Link>
         )}
         {(contact || link) && (

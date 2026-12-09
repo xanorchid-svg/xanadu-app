@@ -9,6 +9,8 @@ import { Avatar } from '../community/Community'
 import { Bell } from '../../components/Bell'
 
 export const TEAM_READ_KEY = 'xa-inbox-read'
+/** "New message" (pick any member) paused by Xan, Dec 8, 2026. Turn back on with supabase/sql/2026-12-08-message-anyone.sql. */
+export const NEW_MESSAGE_ON = false
 
 export const when = (iso: string) => {
   const d = new Date(iso)
@@ -71,7 +73,7 @@ export default function Messages() {
   return (
     <Screen footer={<TabsFor role={role} />}>
       <Page className="gap-4">
-        <div className="flex items-center justify-between gap-3"><H1>Messages</H1><span className="flex items-center gap-2"><Link to="/messages/new" className="flex min-h-11 items-center rounded-full bg-iri px-4 text-[14px] font-semibold text-navy no-underline hover:text-navy">New message</Link><Bell /></span></div>
+        <div className="flex items-center justify-between gap-3"><H1>Messages</H1><span className="flex items-center gap-2">{NEW_MESSAGE_ON && <Link to="/messages/new" className="flex min-h-11 items-center rounded-full bg-iri px-4 text-[14px] font-semibold text-navy no-underline hover:text-navy">New message</Link>}<Bell /></span></div>
 
         {/* the Xanadu team is always at the top */}
         <Link to="/messages/team" className="flex min-h-[72px] items-center gap-3 rounded-[18px] bg-plum/60 px-3.5 py-3 text-text no-underline ring-iri">
