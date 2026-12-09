@@ -29,7 +29,7 @@ const minutes = (t: string) => {
 }
 
 /** The same filters as the Calendar, so "Sound healing" means the same thing everywhere. */
-const evText = (e: CommunityEvent) => `${e.title} ${e.description} ${e.venue} ${e.town} ${e.tags.join(' ')}`.toLowerCase()
+const evText = (e: CommunityEvent) => `${e.title} ${e.description} ${e.venue} ${e.town} ${e.host ?? ''} ${e.contact ?? ''} ${e.tags.join(' ')}`.toLowerCase()
 
 function SpaceRow({ s, wide = false }: { s: PublicSpace; wide?: boolean }) {
   const sub = [placeLabel({ town: s.town, region: s.region }) || s.country, s.volunteer_exchange ? 'Welcomes volunteers' : ''].filter(Boolean).join(' · ')
