@@ -11,7 +11,7 @@ type EmailRow = {
 type Missing = { id: string; name: string | null; role: Role; email: string; created_at: string }
 
 const TYPE: Record<string, string> = {
-  welcome_seeker: 'Waitlist thank-you', application_container: 'Application thank-you', application_facilitator: 'Application thank-you',
+  welcome_seeker: 'Seeker welcome', application_container: 'Application thank-you', application_facilitator: 'Application thank-you',
   approved: 'Approved', changes: 'Needs changes', declined: 'Declined', offering_live: 'Experience live', offering_changes: 'Experience changes',
   team_message: 'Team message', message: 'New message', community_request: 'Community request', community_accepted: 'Community', match: 'New match',
 }
@@ -21,7 +21,7 @@ const TONE = { sent: 'text-iri-sage', queued: 'text-gold-pale', failed: 'text-ro
 type Group = 'all' | 'seekers' | 'containers' | 'facilitators' | 'approved' | 'decisions' | 'other'
 const GROUPS = [
   { key: 'all', label: 'All' },
-  { key: 'seekers', label: 'Seekers · waitlist' },
+  { key: 'seekers', label: 'Seekers' },
   { key: 'containers', label: 'Containers · applied' },
   { key: 'facilitators', label: 'Facilitators · applied' },
   { key: 'approved', label: 'Approved' },

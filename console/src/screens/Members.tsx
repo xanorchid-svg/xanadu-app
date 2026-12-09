@@ -13,6 +13,14 @@ type Member = {
   space_name: string | null; space_country: string | null; space_region: string | null; space_town: string | null
   last_message_at: string | null; awaiting_reply: boolean
 }
+/** What a Seeker told us when they signed up on dreamxanadu.com (kept from the old waitlist form). */
+type SignUp = {
+  id: string; name: string; email: string; intention: string | null; seeking: string[] | null
+  stay_length: string | null; stay_work: string | null; stay_where: string[] | null; source: string | null
+  created_at: string; has_account: boolean
+}
+const FROM: Record<string, string> = { 'join-section': 'Website · Join section', 'join-modal': 'Website · Join Xanadu', app: 'Signed up in the app' }
+const stayLine = (r: SignUp) => [r.stay_length, r.stay_work, r.stay_where?.join(', '), r.seeking?.join(', ')].filter(Boolean).join(' · ')
 type Msg = { id: string; from_team: boolean; body: string; created_at: string }
 type Act = { id: number; action: string; note: string | null; created_at: string }
 type Removal = {
@@ -62,6 +70,7 @@ export default function Members() {
   const [open, setOpen] = useState<Member | null>(null)
   const closeDrawer = useCallback(() => setOpen(null), [])
   const [removals, setRemovals] = useState<Removal[]>([])
+  const [signups, setSignups] = useState<SignUp[]>([])
 
   const load = useCallback(() => {
     supabase.rpc('team_list_members').then(({ data, error }) => {
@@ -69,7 +78,14 @@ export default function Members() {
       else setAll((data as Member[]) ?? [])
     })
     supabase.rpc('team_removals').then(({ data }) => setRemovals((data as Removal[]) ?? []))
+    supabase.rpc('team_waitlist').then(({ data }) => setSignups((data as SignUp[]) ?? []))
   }, [])
+  /** Sign-up answers by email; and website sign-ups that never made an account */
+  const signupByEmail = useMemo(() => new Map(signups.map((r) => [r.email.toLowerCase(), r])), [signups])
+  const noAccount = useMemo(() => {
+    const s = q.trim().toLowerCase()
+    return signups.filter((r) => !r.has_account && (!s || [r.name, r.email, r.intention].some((v) => v?.toLowerCase().includes(s))))
+  }, [signups, q])
   useEffect(() => { load() }, [load])
   /** The open (not restored) removal for each member */
   const removed = useMemo(() => new Map(removals.filter((r) => !r.restored_at && r.user_id).map((r) => [r.user_id!, r])), [removals])
@@ -145,7 +161,28 @@ export default function Members() {
         </Card>
       )}
 
-      {open && createPortal(<Drawer m={open} onClose={closeDrawer} isMe={open.id === me?.user_id}
+      {all && (tab === 'all' || tab === 'seeker') && noAccount.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-[12px] font-semibold uppercase tracking-[.16em] text-faint">Signed up on the website, no account yet</h2>
+          <Card>
+            <ul className="divide-y divide-line">
+              {noAccount.map((r) => (
+                <li key={r.id} className="px-4 py-3.5 text-[13.5px] sm:px-5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-semibold text-text">{r.name}</span>
+                    <span className="select-all text-faint">{r.email}</span>
+                    <span className="ml-auto text-[12px] text-faint">{day(r.created_at)}</span>
+                  </div>
+                  {stayLine(r) && <p className="mt-1 text-[12.5px] text-subtle">{stayLine(r)}</p>}
+                  {r.intention && <p className="mt-1 whitespace-pre-line text-[13px] text-text/85">{r.intention}</p>}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </section>
+      )}
+
+      {open && createPortal(<Drawer m={open} onClose={closeDrawer} isMe={open.id === me?.user_id} signup={open.email ? signupByEmail.get(open.email.toLowerCase()) ?? null : null}
         removal={removed.get(open.id) ?? null} history={removals.filter((r) => r.user_id === open.id)} onChanged={load} />, document.body)}
     </div>
   )
@@ -157,8 +194,8 @@ function Avatar({ m, size = 'size-10' }: { m: Member; size?: string }) {
     : <div className={`${size} shrink-0 rounded-full bg-portal`} />
 }
 
-function Drawer({ m, onClose, isMe, removal, history, onChanged }: {
-  m: Member; onClose: () => void; isMe: boolean; removal: Removal | null; history: Removal[]; onChanged: () => void
+function Drawer({ m, onClose, isMe, removal, history, onChanged, signup }: {
+  m: Member; onClose: () => void; isMe: boolean; removal: Removal | null; history: Removal[]; onChanged: () => void; signup: SignUp | null
 }) {
   const [thread, setThread] = useState<Msg[] | null>(null)
   const [acts, setActs] = useState<Act[]>([])
@@ -228,6 +265,13 @@ function Drawer({ m, onClose, isMe, removal, history, onChanged }: {
             </Section>
           )}
           {m.seeking && <Section title="Seeking"><p className="text-[14px] leading-relaxed text-text">{m.seeking}</p></Section>}
+          {signup && (stayLine(signup) || signup.intention) && (
+            <Section title="When they signed up">
+              {stayLine(signup) && <p className="text-[13.5px] text-subtle">{stayLine(signup)}</p>}
+              {signup.intention && <p className="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed text-text">{signup.intention}</p>}
+              <p className="mt-1.5 text-[12px] text-faint">{(signup.source && FROM[signup.source]) || 'Website'} · {day(signup.created_at)}</p>
+            </Section>
+          )}
           {m.about && <Section title="About"><p className="whitespace-pre-line text-[14px] leading-relaxed text-text">{m.about}</p></Section>}
 
           <Section title="Messages with the Xanadu team">
