@@ -16,6 +16,8 @@ export type CommunityEvent = {
   status: 'pending' | 'live' | 'declined'; created_at: string
   /** set when an approved Facilitator or Container owns the event */
   space_id?: string | null; facilitator_id?: string | null
+  /** who leads it: the Facilitator's or space's name, and any handle (searchable) */
+  host?: string
 }
 export type EventDraft = Omit<CommunityEvent, 'id' | 'submitted_by' | 'status' | 'created_at'>
 export const EMPTY_EVENT: EventDraft = {

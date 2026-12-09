@@ -56,6 +56,7 @@ export default function EventPage() {
   const contact = e.contact ? contactLink(e.contact) : null
   const link = e.link ? safeLink(e.link) : null
   const rows: [string, string][] = [
+    ['With', e.host ?? ''],
     ['When', whenLabel(e)],
     ['Where', [e.venue, e.town].filter(Boolean).join(', ')],
     ['Price', e.price_note],
