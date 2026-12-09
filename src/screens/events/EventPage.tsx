@@ -11,7 +11,7 @@ import { GuestGoing, GuestInvite } from '../../components/Guest'
 import PlaceMap from '../../components/PlaceMap'
 import { locate } from '../../places'
 import { supabase } from '../../lib/supabase'
-import { contactLink, deleteSharedEvent, fetchCommunityEvent, safeLink, whenLabel, type CommunityEvent } from '../../events'
+import { contactLink, deleteSharedEvent, fetchCommunityEvent, kindsOf, safeLink, whenLabel, type CommunityEvent } from '../../events'
 
 /** "Message the host on Xanadu" paused with New message (Dec 8, 2026). */
 const MESSAGE_HOST_ON: boolean = false
@@ -80,7 +80,7 @@ export default function EventPage() {
 
       <div className="flex flex-col gap-5 px-5 pt-[22px] pb-8">
         <div className="flex flex-col gap-2">
-          <span className="text-xs tracking-[0.06em] text-iri-teal">{['Gathering', ...e.tags.slice(0, 2)].join(' · ')}</span>
+          <span className="text-xs tracking-[0.06em] text-iri-teal">{kindsOf(e) || 'Gathering'}</span>
           <h1 className="m-0 font-display text-[34px] leading-[1.05] font-medium text-ink">{e.title}</h1>
         </div>
 

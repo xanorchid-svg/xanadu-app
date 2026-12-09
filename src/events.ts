@@ -145,6 +145,13 @@ type Sortable = { tags?: string[]; practices?: string[]; format?: string; title?
 const cache = new WeakMap<object, Set<string>>()
 
 /** The filters an event or experience belongs to: its tags, practices and format, plus what its title and description say. */
+/** What a gathering is, for its label: "Yoga · Meditation". "Community gatherings" only when nothing more specific fits (Xan, Dec 9, 2026). */
+export function kindsOf(e: Sortable, n = 2): string {
+  const all = [...categoriesOf(e)]
+  const specific = all.filter((l) => l !== 'Community gatherings')
+  return (specific.length ? specific : all).slice(0, n).join(' · ')
+}
+
 export function categoriesOf(e: Sortable): Set<string> {
   const hit = cache.get(e)
   if (hit) return hit
