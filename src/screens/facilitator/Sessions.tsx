@@ -5,13 +5,16 @@ import { EditFooter, PhotoGallery, TextArea, TextField } from '../../components/
 import { Loading, useAuth } from '../../auth'
 import { uploadPhotos } from '../../store'
 import { ImportCard, type SessionImport } from '../../components/Import'
-import { deleteService, EMPTY_SERVICE, saveService, SERVICE_CATEGORIES, useMyServices, WHERE_OPTIONS, type ServiceDraft } from '../../sessions'
+import { deleteService, EMPTY_SERVICE, saveService, SERVICE_CATEGORIES, useMyServices, useSessionsOpen, WHERE_OPTIONS, type ServiceDraft } from '../../sessions'
 
 /** /facilitator/sessions: the one-on-one sessions you offer, and who's interested in each. */
 export default function MySessions() {
   const { profile } = useAuth()
   const { services, interest, loading } = useMyServices()
   const approved = profile?.facilitator_status === 'approved'
+  const open = useSessionsOpen()
+  const [params] = useSearchParams()
+  const saved = params.get('saved') === '1'
   if (loading) return <Loading label="Opening your sessions…" />
   return (
     <Screen footer={<FacilitatorTabs />}>
@@ -27,6 +30,19 @@ export default function MySessions() {
           </EmptyState>
         ) : (
           <>
+            {saved && (
+              <p role="status" className="m-0 rounded-2xl bg-surface px-4 py-3 text-[14px] leading-relaxed text-text">
+                {open === false
+                  ? 'Your session is saved ✨ It will be live for Seekers soon, and we’ll let you know the moment it is.'
+                  : 'Your session is saved ✨'}
+              </p>
+            )}
+            {open === false && !saved && (
+              <section className="ring-iri flex flex-col gap-1 rounded-2xl bg-plum/50 px-4 py-3.5">
+                <span className="text-[15px] font-semibold text-ink">Sessions go live soon ✨</span>
+                <span className="text-[13px] leading-snug text-subtle">Add yours now so they’re ready. Seekers will see them as soon as one-on-one sessions open on Xanadu, and we’ll let you know the moment they’re live.</span>
+              </section>
+            )}
             <Link to="/facilitator/sessions/edit" className="flex min-h-12 items-center justify-center rounded-2xl bg-iri text-[15px] font-semibold text-navy no-underline hover:text-navy">+ Add a session</Link>
             {services.length === 0 ? (
               <EmptyState title="No sessions yet">Add what you offer one-on-one. Seekers see it with your profile and your reviews from the community.</EmptyState>
@@ -38,7 +54,7 @@ export default function MySessions() {
                     <section key={s.id} className="flex flex-col gap-2 rounded-[18px] bg-surface p-3.5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-xs text-gold-soft">{[s.category, s.status === 'live' ? 'Live' : s.status === 'paused' ? 'Paused' : 'Taken down by Xanadu'].join(' · ')}</span>
+                          <span className="text-xs text-gold-soft">{[s.category, s.status === 'live' ? (open === false ? 'Live soon' : 'Live') : s.status === 'paused' ? 'Paused' : 'Taken down by Xanadu'].join(' · ')}</span>
                           <span className="text-[16px] font-semibold text-ink">{s.title}</span>
                           <span className="text-[13px] text-subtle">{[s.duration, s.price_note].filter(Boolean).join(' · ')}</span>
                         </div>
@@ -67,6 +83,7 @@ export function EditSession() {
   const { session, profile } = useAuth()
   const { services, loading } = useMyServices()
   const [d, setD] = useState<ServiceDraft | null>(id ? null : { ...EMPTY_SERVICE, town: profile?.town ?? '' })
+  const open = useSessionsOpen()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -111,7 +128,7 @@ export function EditSession() {
       const res = await saveService(session.user.id, id, { ...d, photo_url: photo })
       setBusy(false)
       if (res.error) { setError(res.error); return }
-      navigate('/facilitator/sessions', { replace: true })
+      navigate('/facilitator/sessions?saved=1', { replace: true })
     } catch (e) { setBusy(false); setError((e as Error).message) }
   }
   const remove = async () => {
@@ -162,7 +179,7 @@ export function EditSession() {
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3.5">
             <div className="flex flex-col gap-0.5">
               <span className="text-[15px] font-semibold text-ink">Live</span>
-              <span className="text-xs text-subtle">{d.status === 'live' ? 'Seekers can find it' : 'Paused: hidden until you turn it back on'}</span>
+              <span className="text-xs text-subtle">{d.status === 'live' ? (open === false ? 'Seekers will see it as soon as sessions open. We’ll let you know.' : 'Seekers can find it') : 'Paused: hidden until you turn it back on'}</span>
             </div>
             <Switch on={d.status === 'live'} onChange={(v) => set('status', v ? 'live' : 'paused')} label="Live" />
           </div>

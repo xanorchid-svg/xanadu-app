@@ -136,3 +136,15 @@ export function useServiceInterest(serviceId: string) {
   }
   return { ...info, toggle }
 }
+
+/** Whether one-on-one sessions are open to Seekers yet (Console → Settings → One-on-one sessions). null while loading. */
+export function useSessionsOpen() {
+  const [open, setOpen] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    supabase.from('app_release').select('seekers_open').eq('id', 1).maybeSingle()
+      .then(({ data }) => { if (live) setOpen(!!(data as { seekers_open?: boolean } | null)?.seekers_open) })
+    return () => { live = false }
+  }, [])
+  return open
+}

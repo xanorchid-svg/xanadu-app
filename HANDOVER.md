@@ -6,6 +6,7 @@ _Last updated: October 5, 2026. Paste this file into a new chat to pick up where
 - `import-listing` **v9**: approved Facilitators can now use "Fill this in for me" on New offering (before, only Containers could, so Facilitators hit "Importing is for spaces on Xanadu"). New `kind: 'session'` (approved Facilitators and the team) fills a one-on-one session: category, kinds, title, description, duration, price, where, town, contact, link.
 - The Add a session form (`src/screens/facilitator/Sessions.tsx`) has the same card (new sessions only). Events still go to the team for review; sessions still go live when saved.
 - After reading a flyer, the card offers **Use the flyer as the photo** (`onFlyer` on `ImportCard`): sets the offering cover or the session photo; it uploads on save.
+- **Sessions live soon (Xan):** while sessions are Coming soon (`app_release.seekers_open` false, `useSessionsOpen()` in `src/sessions.ts`), Your sessions shows "Sessions go live soon ✨", saving shows "Your session is saved ✨ It will be live for Seekers soon…", rows say "Live soon". Opening sessions in the console (`team_set_seekers_open`, SQL `supabase/sql/2026-12-08-sessions-live-notice.sql`, migration `sessions_live_notice`) now also tells every approved Facilitator with a live session once: bell + email "Your sessions are live on Xanadu ✨" (kind `sessions_live`, link /facilitator/sessions). Tested in a rolled-back block.
 
 ## What Xanadu is
 Xanadu is a marketplace that connects three kinds of member:
