@@ -32,7 +32,7 @@ export function Privacy() {
         <li><b>Account details:</b> your email address and, if you sign in with Google or Apple, your name (and, with Google, your profile photo) from that account. With Apple you can choose to hide your email; we then receive a private relay address.</li>
         <li><b>Profile details you add:</b> name, photo, region, practices, what you're seeking, and for hosts, space or practice details, trainings, references and offerings.</li>
         <li><b>Messages</b> you send to other members or to the Xanadu team.</li>
-        <li><b>Approximate location</b>, only if you join Community. It's rounded to about 1 km on your phone before it's sent, and other members only see a distance in miles, never your location.</li>
+        <li><b>Your location</b>, only if you tap Use my location or Near me. It's used on your device to show what's close by on the map and calendar. It isn't saved by Xanadu and is never shown to other members.</li>
       </ul>
       <h2>How we use it</h2>
       <ul>
@@ -48,7 +48,7 @@ export function Privacy() {
       <h2>Your choices</h2>
       <ul>
         <li>Edit your profile at any time from the app.</li>
-        <li>Hide yourself from Community and delete your saved location with one switch.</li>
+        <li>Turn location off any time in your phone or browser settings.</li>
         <li>Block or report any member.</li>
         <li>Delete your account and all your data yourself, any time, from your profile (Delete my account). It happens straight away and can't be undone. You can also email us and we'll do it for you.</li>
       </ul>
