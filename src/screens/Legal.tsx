@@ -70,7 +70,7 @@ export function Terms() {
         <li>Hosts agree to hold space with care and honesty and to make no medical claims or guaranteed outcomes.</li>
         <li>Xanadu reviews hosts before they're listed but does not guarantee any space, offering or person.</li>
       </ul>
-      <h2>Community and messages</h2>
+      <h2>Messages</h2>
       <ul>
         <li>Be kind. No harassment, hate, spam, or pressure of any kind.</li>
         <li>Meet in public and use your own judgment when meeting people from the app.</li>

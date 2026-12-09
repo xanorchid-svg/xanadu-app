@@ -105,8 +105,8 @@ export default function Messages() {
             {filter === 'unread' ? 'You’ve read everything.' : role === 'container'
               ? 'When guests or facilitators message your space, the conversation appears here. You can reply right away.'
               : role === 'facilitator'
-                ? 'Message a retreat space from your Spaces tab, or connect with people nearby in Community. Your conversations appear here.'
-                : 'Message a retreat space or guide from their page, or connect with people nearby in Community. Your conversations appear here.'}
+                ? 'Message a retreat space from your Spaces tab. Your conversations appear here.'
+                : 'Message a retreat space or guide from their page. Your conversations appear here.'}
           </EmptyState>
         )}
 

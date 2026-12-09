@@ -93,7 +93,7 @@ export default function ShareEvent() {
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between border-b border-[#1F2B3E] px-5 pt-safe pb-3.5">
         <button type="button" aria-label="Close" onClick={close} className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-text"><IconClose /></button>
-        <span className="text-[13px] text-subtle">Community event</span>
+        <span className="text-[13px] text-subtle">Gathering</span>
         <span className="w-11" />
       </header>
 
@@ -157,7 +157,7 @@ export default function ShareEvent() {
                   <div className="flex flex-wrap gap-2">{EVENT_TAGS.map((t) => <Chip key={t} on={d.tags.includes(t)} onClick={() => set('tags', d.tags.includes(t) ? d.tags.filter((x) => x !== t) : [...d.tags, t])}>{t}</Chip>)}</div>
                 </div>
                 <Field label="About it"><textarea rows={4} value={d.description} onChange={(e) => set('description', e.target.value)} placeholder="What happens, who it’s for" className={`${inputCls} resize-none py-3`} /></Field>
-                <p className="m-0 text-[12px] leading-normal text-subtle">Community events show on Xanadu as shared by a member and not verified by Xanadu. Please only share events that are public.</p>
+                <p className="m-0 text-[12px] leading-normal text-subtle">Gatherings show on Xanadu as shared by a member and not verified by Xanadu. Please only share events that are public.</p>
               </>
             )}
 

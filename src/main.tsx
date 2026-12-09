@@ -21,6 +21,29 @@ if (!isNative && 'serviceWorker' in navigator) {
   })
 }
 
+// Safety net: if this phone is running an old saved copy, clear the saved copy and reload into the live version.
+// Runs on open and whenever Xanadu comes back to the front. Leaves the service worker (and notifications) in place.
+declare const __BUILD_ID__: string
+async function freshen() {
+  try {
+    const r = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' })
+    if (!r.ok) return
+    const { id } = (await r.json()) as { id?: string }
+    if (!id || id === __BUILD_ID__) return
+    const key = `xa-freshened-${id}`
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+    const reg = await navigator.serviceWorker?.getRegistration?.()
+    await reg?.update().catch(() => {})
+    if ('caches' in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)))
+    window.location.reload()
+  } catch { /* offline or private mode: try again next time */ }
+}
+if (!isNative) {
+  freshen()
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') freshen() })
+}
+
 // Don't restore the old scroll position on refresh; pages always open at the top
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 window.scrollTo(0, 0)

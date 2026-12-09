@@ -91,7 +91,7 @@ export default function Inbox({ role, standalone = false }: { role: Role; standa
           </button>
         )}
         <EmptyState title="No other conversations yet">{role === 'Seeker'
-          ? 'Replies about the spots you request, and chats with your Community connections, live here and in Community.'
+          ? 'Replies about the spots you request live here.'
           : 'Intros from Xanadu and messages with spaces and guests will appear here.'}</EmptyState>
       </Page>
     </Screen>
