@@ -74,7 +74,7 @@ export default function Notifications() {
           <div className="flex flex-col items-center gap-2 rounded-[20px] ring-rainbow px-6 py-10 text-center">
             <span className="text-2xl text-gold-soft" aria-hidden>✧</span>
             <p className="m-0 font-display text-[22px] text-ink">Nothing yet</p>
-            <p className="m-0 text-[14px] leading-relaxed text-subtle">Approvals, messages, Community requests and new matches will appear here.</p>
+            <p className="m-0 text-[14px] leading-relaxed text-subtle">Approvals, messages and new matches will appear here.</p>
           </div>
         )}
         {items.length > 0 && (
