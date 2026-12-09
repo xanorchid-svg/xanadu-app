@@ -257,6 +257,7 @@ function Drawer({ m, onClose, isMe, removal, history, onChanged, signup }: {
           {m.practices && m.practices.length > 0 && (
             <Section title="Practices"><p className="text-[14px] text-text">{m.practices.join(' · ')}</p></Section>
           )}
+          <MemberOfferings memberId={m.id} />
           {extra?.prefs && extra.prefs.length > 0 && (
             <Section title="Drawn to">
               <div className="flex flex-wrap gap-1.5">
@@ -326,6 +327,68 @@ function Drawer({ m, onClose, isMe, removal, history, onChanged, signup }: {
         </div>
       </aside>
     </div>
+  )
+}
+
+type Item = { id: string; title: string; meta: string; status: string }
+type Offered = { sessions: Item[]; gatherings: Item[]; offerings: Item[] }
+const KINDS = [
+  { key: 'sessions', kind: 'session', label: 'One-on-one sessions', live: ['live', 'paused'] },
+  { key: 'gatherings', kind: 'gathering', label: 'Gatherings', live: ['live', 'pending'] },
+  { key: 'offerings', kind: 'offering', label: 'Space offerings', live: ['live', 'in_review', 'draft'] },
+] as const
+const STATUS_WORD: Record<string, string> = { live: 'Live', paused: 'Paused', pending: 'Waiting for review', in_review: 'In review', draft: 'Draft', removed: 'Taken down', declined: 'Taken down' }
+
+/** Everything this member offers (Xan, Dec 9, 2026), with Take down for anything that shouldn't be on Xanadu. */
+function MemberOfferings({ memberId }: { memberId: string }) {
+  const [data, setData] = useState<Offered | null>(null)
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+  const load = useCallback(() => {
+    supabase.rpc('team_member_offerings', { p_member: memberId }).then(({ data, error }) => {
+      if (error) setErr(error.message); else setData(data as Offered)
+    })
+  }, [memberId])
+  useEffect(() => { setData(null); setErr(''); load() }, [load])
+  const takeDown = async (kind: string, it: Item) => {
+    const note = window.prompt(`Take down "${it.title}"?\n\nThey'll get a notification and an email. Add a reason for them (optional):`, '')
+    if (note === null) return
+    setBusy(it.id); setErr('')
+    const { error } = await supabase.rpc('team_take_down', { p_kind: kind, p_id: it.id, p_note: note })
+    setBusy('')
+    if (error) setErr(error.message); else load()
+  }
+  if (err && !data) return <Section title="What they offer"><p className="text-[13px] text-rose">{err}</p></Section>
+  if (!data) return <Section title="What they offer"><p className="text-[13px] text-faint">Loading…</p></Section>
+  const total = data.sessions.length + data.gatherings.length + data.offerings.length
+  return (
+    <Section title="What they offer">
+      {total === 0 ? <p className="text-[13px] text-faint">Nothing posted yet.</p> : (
+        <div className="space-y-4">
+          {KINDS.map(({ key, kind, label, live }) => data[key].length > 0 && (
+            <div key={key}>
+              <p className="mb-1.5 text-[12.5px] font-semibold text-subtle">{`${label} · ${data[key].length}`}</p>
+              <ul className="divide-y divide-line rounded-xl ring-1 ring-line">
+                {data[key].map((it) => {
+                  const on = (live as readonly string[]).includes(it.status)
+                  return (
+                    <li key={it.id} className="flex items-center gap-3 px-3 py-2.5">
+                      <div className="min-w-0 flex-1">
+                        <p className={`truncate text-[14px] ${on ? 'text-text' : 'text-faint line-through'}`}>{it.title}</p>
+                        <p className="truncate text-[12px] text-faint">{[it.meta, STATUS_WORD[it.status] ?? it.status].filter(Boolean).join(' · ')}</p>
+                      </div>
+                      {kind === 'gathering' && <a href={`https://app.dreamxanadu.com/event/${it.id}`} target="_blank" rel="noreferrer" className="text-[12.5px] text-subtle underline-offset-2 hover:underline">View</a>}
+                      {on && <button onClick={() => takeDown(kind, it)} disabled={busy === it.id} className="h-8 rounded-full px-3 text-[12.5px] text-rose ring-1 ring-rose/40 hover:bg-rose/10 disabled:opacity-50">{busy === it.id ? 'Taking down…' : 'Take down'}</button>}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+          {err && <p className="text-[13px] text-rose">{err}</p>}
+        </div>
+      )}
+    </Section>
   )
 }
 
