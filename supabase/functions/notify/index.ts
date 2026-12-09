@@ -72,15 +72,16 @@ function compose(kind: string, name: string, space: string): Email | null {
   switch (kind) {
     case 'welcome_seeker':
       return {
-        subject: 'Thank you for joining the Xanadu waitlist',
-        preheader: 'We’ll let you know as soon as we’re ready for you.',
+        // Seekers are members from the moment they join (Xan, Dec 8): no waitlist
+        subject: 'Welcome to Xanadu ✨',
+        preheader: 'You’re in. Here’s what you can do now.',
         heading: hi(name),
         paragraphs: [
-          'Thank you for joining the Xanadu waitlist. Your place is held.',
-          'Right now we are gathering our first spaces and guides. We’ll notify you once we’re ready for you.',
-          'Thank you for joining the Xanadu dream.',
+          'You’re in! Your Xanadu account is ready, and you can sign in anytime on the web.',
+          'Here’s what you can do now:\n• Build your alignment\n• Let others know you’re going, and see who else is going\n• Message others in the community\n• Leave reviews\n• And more',
+          'Thank you for joining the Xanadu dream 🤍',
         ],
-        button: { label: 'Visit Xanadu', url: 'https://dreamxanadu.com' },
+        button: { label: 'Sign in to Xanadu →', url: APP },
         signoff: 'Questions or ideas? Just reply to this email. We read every one.',
       }
     case 'application_container':
@@ -136,7 +137,7 @@ function html(e: Email) {
       </td></tr></table>
       ${e.links?.length ? `<p style="margin:14px 0 0;font-size:14px;line-height:1.9;color:#A9B4C6;">${e.links.map((l) => `<a href="${l.url}" style="color:#D2B488;">${esc(l.label)}</a>`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
       <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#A9B4C6;">${esc(e.signoff)}</p>
-      <p style="margin:16px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px;color:#D2B488;">With love, the Xanadu team</p>
+      <p style="margin:16px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px;color:#D2B488;">With love, Xanadu</p>
     </td></tr>
     <tr><td align="center" style="padding:24px 8px 0;font-family:Manrope,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.6;color:#7F8BA0;">
       Xanadu begins with you.<br>
@@ -146,7 +147,7 @@ function html(e: Email) {
 </td></tr></table></body></html>`
 }
 
-const text = (e: Email) => [e.heading, '', ...e.paragraphs.flatMap((t) => [t, '']), `${e.button.label}: ${e.button.url}`, ...(e.links ?? []).map((l) => `${l.label}: ${l.url}`), '', e.signoff, '', 'With love, the Xanadu team', `${APP}/privacy`].join('\n')
+const text = (e: Email) => [e.heading, '', ...e.paragraphs.flatMap((t) => [t, '']), `${e.button.label}: ${e.button.url}`, ...(e.links ?? []).map((l) => `${l.label}: ${l.url}`), '', e.signoff, '', 'With love, Xanadu', `${APP}/privacy`].join('\n')
 
 /** The web-push keys, created the first time they're needed. */
 async function vapid(admin: SupabaseClient) {
