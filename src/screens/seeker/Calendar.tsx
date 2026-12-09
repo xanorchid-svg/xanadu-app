@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import SessionsSoon from '../../components/SessionsSoon'
+import { useSessionsOpen } from '../../sessions'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Chip, EmptyState, H1, Page, Screen, SeekerTabs, Segmented } from '../../components/ui'
@@ -107,6 +109,7 @@ export default function Calendar() {
   const { events } = useCommunityEvents({ kids: true })
   const { session } = useAuth()
   const guest = !session
+  const sessionsOpen = useSessionsOpen()
   // the studios' weekly timetables join in once a type is picked (Yoga, Pilates…), never in the everyday feed
   const studioClasses = useStudioClasses(cats.length > 0)
 
@@ -471,7 +474,8 @@ export default function Calendar() {
           </section>
         )}
 
-        {!loading && (
+        {!loading && !sessionsOpen && <SessionsSoon />}
+        {!loading && sessionsOpen && (
           guest ? (
             <MembersLink to="/sessions" title="Sessions are for members" body="Massage, guidance, private classes, private chefs and more, with practitioners Xanadu has welcomed. Join free to see them." className="flex flex-col gap-0.5 rounded-[18px] bg-surface px-4 py-3.5 text-text">
               <span className="text-[15px] font-semibold text-ink">Looking for one-on-one? ›</span>

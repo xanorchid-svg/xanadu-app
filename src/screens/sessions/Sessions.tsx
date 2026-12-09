@@ -6,6 +6,7 @@ import ServiceCard from '../../components/ServiceCard'
 import FoundingInvite from '../../components/FoundingInvite'
 import { useAuth } from '../../auth'
 import { SERVICE_CATEGORIES, serviceText, useServices } from '../../sessions'
+import { PostYours } from '../../components/SessionsSoon'
 
 /**
  * /sessions: one-on-one with practitioners. Seven kinds (Bodywork, Energy & sound, Inner work, Guidance,
@@ -71,7 +72,7 @@ export default function Sessions() {
                   <span className="text-[13px] text-subtle">{c.blurb}</span>
                 </div>
               ))}
-              <p className="m-0 text-[13px] leading-relaxed text-subtle">Practitioners are joining Xanadu now. Their sessions will show up here.</p>
+              <p className="m-0 text-[13px] leading-relaxed text-subtle">One-on-one sessions are coming soon. Offer sessions? <PostYours /></p>
             </div>
           ) : (
             <EmptyState title={q ? `No sessions match "${query.trim()}" yet` : `No ${(kind || cat).toLowerCase()} sessions yet`}

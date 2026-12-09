@@ -15,7 +15,8 @@ import { OnTheList } from '../../components/Doors'
 import CommunityEventCard from '../../components/CommunityEventCard'
 import TypePicker from '../../components/TypePicker'
 import ServiceCard from '../../components/ServiceCard'
-import { serviceText, useServices } from '../../sessions'
+import { serviceText, useServices, useSessionsOpen } from '../../sessions'
+import SessionsSoon from '../../components/SessionsSoon'
 import { categoriesIn, inCategory, matchEvents, nextOfEach, crNow, overToday, useCommunityEvents, useGoingCounts, type CommunityEvent } from '../../events'
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -99,7 +100,8 @@ export default function Discover() {
   const { picks } = matchEvents(events.filter((e) => !e.start_date || e.start_date <= monthOut), { lifestyle, prefs, seeking: profile?.seeking, keywords })
   const forYou = picks.slice(0, 8)
   // one-on-one sessions answer the search too (not the event types: they aren't dated)
-  const sessionsShown = q ? services.filter((x) => serviceText(x, providers[x.owner_id]).includes(q)).slice(0, 6) : []
+  const sessionsOpen = useSessionsOpen()
+  const sessionsShown = q && sessionsOpen ? services.filter((x) => serviceText(x, providers[x.owner_id]).includes(q)).slice(0, 6) : []
   const dests = destinations(listings, spaces)
   const nFilters = activeCount(f)
   const filtering = picked.length > 0 || !!q || nFilters > 0
@@ -204,7 +206,7 @@ export default function Discover() {
             <div className="flex items-end justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <H2>{`${eventsShown.length} ${eventsShown.length === 1 ? 'event' : 'events'} coming up`}</H2>
-                <span className="text-xs text-subtle">Community events · not verified</span>
+                <span className="text-xs text-subtle">Gatherings · not verified</span>
               </div>
               <Link to={!picked.length ? '/calendar' : `/calendar?type=${encodeURIComponent(picked.join(','))}`} className="flex min-h-9 flex-none items-center text-[13px] no-underline">By date ›</Link>
             </div>
@@ -223,7 +225,7 @@ export default function Discover() {
             <div className="flex items-end justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <H2>{soughtToday ? 'Most sought after today' : 'Most sought after this week'}</H2>
-                <span className="text-xs text-subtle">What the community is going to · community events, not verified</span>
+                <span className="text-xs text-subtle">What people are going to · not verified</span>
               </div>
               <Link to="/calendar" className="flex min-h-9 flex-none items-center text-[13px] no-underline">Calendar ›</Link>
             </div>
@@ -243,7 +245,8 @@ export default function Discover() {
           </section>
         )}
 
-        {!filtering && (
+        {!filtering && !sessionsOpen && <SessionsSoon />}
+        {!filtering && sessionsOpen && (
           <section className="flex flex-col gap-3">
             <div className="flex items-end justify-between gap-3">
               <div className="flex flex-col gap-0.5"><H2>Sessions{!access && <span className="ml-2 align-middle text-[11px] font-semibold tracking-[0.14em] text-gold-soft uppercase">Coming soon</span>}</H2><span className="text-xs text-subtle">One-on-one with practitioners Xanadu has welcomed</span></div>
@@ -260,7 +263,7 @@ export default function Discover() {
         {!filtering && (
           <section className="flex flex-col gap-3">
             <div className="flex items-end justify-between gap-3">
-              <div className="flex flex-col gap-0.5"><H2>Happening nearby</H2><span className="text-xs text-subtle">Community events shared by members · not verified</span></div>
+              <div className="flex flex-col gap-0.5"><H2>Happening nearby</H2><span className="text-xs text-subtle">Gatherings · not verified</span></div>
               <Link to="/events/new" className="flex min-h-9 flex-none items-center text-[13px] no-underline">+ Share</Link>
             </div>
             {events.length > 0
