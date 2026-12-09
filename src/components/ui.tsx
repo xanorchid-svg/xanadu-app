@@ -167,7 +167,7 @@ export const SeekerTabs = () => (
     { to: '/calendar', label: 'Calendar', icon: <IconCalendar /> },
     // Local tab paused (Dec 8, 2026): { to: '/local', label: 'Local', icon: <IconLantern /> },
     // Community tab paused (Dec 8, 2026): { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
-    { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
+    // Messages tab paused (Dec 9, 2026): { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
     { to: '/you', label: 'You', icon: <IconUser /> },
   ]} />
 )
@@ -191,7 +191,7 @@ export const ContainerTabs = () => {
   <TabBar label="Host" center={{ to: '/container/new', label: 'New offering', icon: <IconPlus size={24} /> }} tabs={[
     { to: '/container', label: 'Home', icon: <IconHome /> },
     { to: '/container/offering', label: 'Offerings', icon: <IconCalendar /> },
-    { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
+    // Messages tab paused (Dec 9, 2026): { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
     { to: '/container/space', label: 'Space', icon: <IconPin /> },
   ]} />
   )
@@ -206,7 +206,7 @@ export const FacilitatorTabs = () => {
     { to: '/facilitator/spaces', label: 'Spaces', icon: <IconPin /> },
     // Local tab paused (Dec 8, 2026): { to: '/local', label: 'Local', icon: <IconLantern /> },
     // Community tab paused (Dec 8, 2026): { to: '/community', label: 'Community', icon: <IconPeople size={22} />, end: false },
-    { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
+    // Messages tab paused (Dec 9, 2026): { to: '/messages', label: 'Messages', icon: <IconChat />, end: false, dot: true },
     { to: '/facilitator/profile', label: 'Profile', icon: <IconUser /> },
   ]} />
   )
