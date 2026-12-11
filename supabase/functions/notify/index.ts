@@ -73,7 +73,7 @@ function compose(kind: string, name: string, space: string): Email | null {
     case 'welcome_seeker':
       return {
         // Seekers are members from the moment they join (Xan, Dec 8): no waitlist
-        subject: 'Welcome to Xanadu ✨',
+        subject: 'Thank you for joining Xanadu ✨',
         preheader: 'You’re in. Here’s what you can do now.',
         heading: hi(name),
         paragraphs: [
@@ -340,7 +340,7 @@ Deno.serve(async (req) => {
   // joined the website waitlist first and already got this welcome: don't send it twice
   if (job.kind === 'welcome_seeker') {
     const { data: w } = await admin.from('waitlist').select('id').ilike('email', to).not('welcome_sent_at', 'is', null).limit(1).maybeSingle()
-    if (w) return fail('already welcomed when they joined the waitlist on the website', 'skipped')
+    if (w) return fail('already welcomed when they joined on the website', 'skipped')
   }
 
   let email: Email | null
